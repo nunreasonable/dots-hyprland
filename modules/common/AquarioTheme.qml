@@ -33,8 +33,8 @@ Singleton {
     readonly property color textWeak: root.dark ? "#9fc2d1" : "#3f6173"
     readonly property color glass: root.tint(root.dark ? "#0b2030" : "#f3fafd")
     readonly property color glassSolid: root.tint(root.dark ? "#0d2536" : "#eaf6fb")
-    readonly property color card: root.dark ? "#14ffffff" : "#a6ffffff"
-    readonly property color cardHover: root.dark ? "#22ffffff" : "#d9ffffff"
+    readonly property color card: root.dark ? "#14ffffff" : "#d9ffffff"
+    readonly property color cardHover: root.dark ? "#22ffffff" : "#f2ffffff"
     readonly property color rimInner: root.dark ? "#30ffffff" : "#e6ffffff"
     readonly property color rimOuter: root.dark ? "#4d000000" : "#240d3243"
     readonly property real glossAlpha: root.dark ? 0.12 : 0.55
