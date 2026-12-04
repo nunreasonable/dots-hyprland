@@ -26,14 +26,14 @@ DashboardCard {
             Layout.fillWidth: true
             spacing: 12
 
-            MaterialShapeWrappedMaterialSymbol {
+            DashboardIcon {
                 shape: MaterialShape.Shape.Pentagon
                 text: "toast"
                 iconSize: 26
                 fill: 1
                 padding: 11
-                color: Appearance.colors.colSecondary
-                colSymbol: Appearance.colors.colOnSecondary
+                color: DashboardLook.iconFill(Appearance.colors.colSecondary)
+                colSymbol: DashboardLook.iconInk(Appearance.colors.colOnSecondary)
             }
 
             ColumnLayout {
@@ -81,10 +81,10 @@ DashboardCard {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     implicitHeight: 40
-                    buttonRadius: 20
-                    colBackground: selected ? Appearance.colors.colSecondary : Qt.rgba(1, 1, 1, 0.12)
-                    colBackgroundHover: selected ? Appearance.colors.colSecondary : Qt.rgba(1, 1, 1, 0.22)
-                    colRipple: Qt.rgba(1, 1, 1, 0.3)
+                    buttonRadius: DashboardLook.radius(20)
+                    colBackground: selected ? DashboardLook.selected(Appearance.colors.colSecondary) : DashboardLook.veil(Qt.rgba(1, 1, 1, 0.12), 0.12)
+                    colBackgroundHover: selected ? DashboardLook.selected(Appearance.colors.colSecondary) : DashboardLook.veil(Qt.rgba(1, 1, 1, 0.22), 0.22)
+                    colRipple: DashboardLook.veil(Qt.rgba(1, 1, 1, 0.3), 0.3)
                     downAction: () => {
                         const value = modelData.value;
                         Qt.callLater(() => {
@@ -99,13 +99,13 @@ DashboardCard {
                         MaterialSymbol {
                             text: option.modelData.icon
                             iconSize: 16
-                            color: option.selected ? Appearance.colors.colOnSecondary : Appearance.colors.colOnSecondaryContainer
+                            color: option.selected ? DashboardLook.onSelected(Appearance.colors.colOnSecondary) : DashboardLook.chipInk(Appearance.colors.colOnSecondaryContainer)
                         }
                         StyledText {
                             text: option.modelData.name
                             font.pixelSize: Appearance.font.pixelSize.smaller
                             font.weight: Font.Medium
-                            color: option.selected ? Appearance.colors.colOnSecondary : Appearance.colors.colOnSecondaryContainer
+                            color: option.selected ? DashboardLook.onSelected(Appearance.colors.colOnSecondary) : DashboardLook.chipInk(Appearance.colors.colOnSecondaryContainer)
                         }
                         Item { Layout.fillWidth: true }
                     }

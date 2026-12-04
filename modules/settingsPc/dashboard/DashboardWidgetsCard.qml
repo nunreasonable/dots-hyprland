@@ -26,14 +26,14 @@ DashboardCard {
             Layout.fillWidth: true
             spacing: 12
 
-            MaterialShapeWrappedMaterialSymbol {
+            DashboardIcon {
                 shape: root.tileShape
                 text: root.icon
                 iconSize: 26
                 fill: 1
                 padding: 11
-                color: Appearance.colors.colTertiary
-                colSymbol: Appearance.colors.colOnTertiary
+                color: DashboardLook.iconFill(Appearance.colors.colTertiary)
+                colSymbol: DashboardLook.iconInk(Appearance.colors.colOnTertiary)
             }
 
             ColumnLayout {
@@ -48,7 +48,7 @@ DashboardCard {
                 StyledText {
                     text: Translation.tr("%1 on the desktop · %2 in the menu").arg(DesktopWidgets.enabledCount).arg(root.starredCount)
                     font.pixelSize: Appearance.font.pixelSize.smaller
-                    color: Appearance.colors.colSubtext
+                    color: DashboardLook.subtext(Appearance.colors.colSubtext)
                 }
             }
 
@@ -57,7 +57,7 @@ DashboardCard {
             Rectangle {
                 implicitHeight: 32
                 implicitWidth: hint.implicitWidth + 28
-                radius: 16
+                radius: DashboardLook.radius(16)
                 color: Appearance.colors.colSecondaryContainer
 
                 RowLayout {
@@ -107,7 +107,7 @@ DashboardCard {
 
                     RippleButton {
                         anchors.fill: parent
-                        buttonRadius: Appearance.rounding.normal
+                        buttonRadius: DashboardLook.radius(Appearance.rounding.normal)
                         colBackground: tile.on ? Appearance.colors.colPrimaryContainer : Appearance.colors.colLayer2
                         colBackgroundHover: tile.on ? Appearance.colors.colPrimaryContainerHover : Appearance.colors.colLayer2Hover
                         colRipple: tile.on ? Appearance.colors.colPrimaryContainerActive : Appearance.colors.colLayer2Active
@@ -120,15 +120,15 @@ DashboardCard {
                         contentItem: ColumnLayout {
                             spacing: 0
 
-                            MaterialShapeWrappedMaterialSymbol {
+                            DashboardIcon {
                                 Layout.leftMargin: 2
                                 shape: tile.on ? MaterialShape.Shape.Sunny : MaterialShape.Shape.Circle
                                 text: tile.modelData.icon
                                 iconSize: 22
                                 fill: tile.on ? 1 : 0
                                 padding: 10
-                                color: tile.on ? Appearance.colors.colPrimary : Appearance.colors.colSecondaryContainer
-                                colSymbol: tile.on ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSecondaryContainer
+                                color: DashboardLook.iconFill(tile.on ? Appearance.colors.colPrimary : Appearance.colors.colSecondaryContainer)
+                                colSymbol: DashboardLook.iconInk(tile.on ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSecondaryContainer)
                             }
 
                             Item { Layout.fillHeight: true }
@@ -144,7 +144,7 @@ DashboardCard {
                             StyledText {
                                 text: tile.on ? Translation.tr("On desktop") : Translation.tr("Off")
                                 font.pixelSize: Appearance.font.pixelSize.smaller
-                                color: tile.on ? Appearance.colors.colOnPrimaryContainer : Appearance.colors.colSubtext
+                                color: tile.on ? Appearance.colors.colOnPrimaryContainer : DashboardLook.subtext(Appearance.colors.colSubtext)
                                 opacity: tile.on ? 0.75 : 1
                             }
                         }
@@ -157,7 +157,7 @@ DashboardCard {
                         anchors.margins: 6
                         implicitWidth: 30
                         implicitHeight: 30
-                        buttonRadius: 15
+                        buttonRadius: DashboardLook.radius(15)
                         colBackground: "transparent"
                         colBackgroundHover: tile.on ? Appearance.colors.colPrimaryContainerHover : Appearance.colors.colLayer2Hover
                         colRipple: tile.on ? Appearance.colors.colPrimaryContainerActive : Appearance.colors.colLayer2Active
@@ -180,7 +180,7 @@ DashboardCard {
                             text: "star"
                             fill: tile.starred ? 1 : 0
                             iconSize: 20
-                            color: tile.starred ? Appearance.colors.colTertiary : (tile.on ? Appearance.colors.colOnPrimaryContainer : Appearance.colors.colSubtext)
+                            color: tile.starred ? Appearance.colors.colTertiary : (tile.on ? Appearance.colors.colOnPrimaryContainer : DashboardLook.subtext(Appearance.colors.colSubtext))
                             opacity: tile.starred ? 1 : 0.55
                         }
                     }

@@ -29,14 +29,14 @@ DashboardCard {
         anchors.margins: 14
         spacing: 12
 
-        MaterialShapeWrappedMaterialSymbol {
+        DashboardIcon {
             shape: root.tileShape
             text: root.icon
             iconSize: 24
             fill: 1
             padding: 10
-            color: Appearance.colors.colSecondaryContainer
-            colSymbol: Appearance.colors.colOnSecondaryContainer
+            color: DashboardLook.iconFill(Appearance.colors.colSecondaryContainer)
+            colSymbol: DashboardLook.iconInk(Appearance.colors.colOnSecondaryContainer)
         }
 
         ColumnLayout {
@@ -55,7 +55,7 @@ DashboardCard {
                 Layout.fillWidth: true
                 text: root.subtitle
                 font.pixelSize: Appearance.font.pixelSize.smaller
-                color: Appearance.colors.colSubtext
+                color: DashboardLook.subtext(Appearance.colors.colSubtext)
                 opacity: 0.8
                 elide: Text.ElideRight
             }

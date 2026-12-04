@@ -275,12 +275,12 @@ Item {
 
                     implicitHeight: 44
                     horizontalPadding: 18
-                    buttonRadius: 22
+                    buttonRadius: DashboardLook.radius(22)
                     toggled: active
                     colBackground: Appearance.colors.colLayer1
                     colBackgroundHover: Appearance.colors.colLayer1Hover
-                    colBackgroundToggled: Appearance.colors.colPrimary
-                    colBackgroundToggledHover: Appearance.colors.colPrimaryHover
+                    colBackgroundToggled: DashboardLook.selected(Appearance.colors.colPrimary)
+                    colBackgroundToggledHover: DashboardLook.selected(Appearance.colors.colPrimaryHover)
                     downAction: () => {
                         const id = modelData.id;
                         Qt.callLater(() => { root.source = id; });
@@ -291,18 +291,18 @@ Item {
                             text: sourceButton.modelData.icon
                             iconSize: 20
                             fill: sourceButton.active ? 1 : 0
-                            color: sourceButton.active ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer1
+                            color: sourceButton.active ? DashboardLook.onSelected(Appearance.colors.colOnPrimary) : Appearance.colors.colOnLayer1
                         }
                         StyledText {
                             text: sourceButton.modelData.name
                             font.weight: Font.Medium
-                            color: sourceButton.active ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer1
+                            color: sourceButton.active ? DashboardLook.onSelected(Appearance.colors.colOnPrimary) : Appearance.colors.colOnLayer1
                         }
                         Rectangle {
                             implicitWidth: Math.max(22, countText.implicitWidth + 12)
                             implicitHeight: 22
-                            radius: 11
-                            color: sourceButton.active ? Appearance.colors.colOnPrimary : Appearance.colors.colSecondaryContainer
+                            radius: DashboardLook.radius(11)
+                            color: sourceButton.active ? DashboardLook.onSelected(Appearance.colors.colOnPrimary) : DashboardLook.chip(Appearance.colors.colSecondaryContainer)
 
                             StyledText {
                                 id: countText
@@ -310,7 +310,7 @@ Item {
                                 text: sourceButton.modelData.count
                                 font.pixelSize: Appearance.font.pixelSize.smaller
                                 font.weight: Font.Bold
-                                color: sourceButton.active ? Appearance.colors.colPrimary : Appearance.colors.colOnSecondaryContainer
+                                color: sourceButton.active ? DashboardLook.selected(Appearance.colors.colPrimary) : DashboardLook.chipInk(Appearance.colors.colOnSecondaryContainer)
                             }
                         }
                     }
@@ -325,17 +325,17 @@ Item {
                     : PresetsOnline.loading ? Translation.tr("Loading…")
                     : PresetsOnline.pending.length + " " + Translation.tr("presets available")
                 font.pixelSize: Appearance.font.pixelSize.small
-                color: PresetsOnline.error !== "" ? Appearance.colors.colError : Appearance.colors.colSubtext
+                color: PresetsOnline.error !== "" ? Appearance.colors.colError : DashboardLook.subtext(Appearance.colors.colSubtext)
             }
 
             RippleButton {
                 visible: root.source === "online" && root.onlineEnabled
                 implicitWidth: 44
                 implicitHeight: 44
-                buttonRadius: 22
+                buttonRadius: DashboardLook.radius(22)
                 enabled: !PresetsOnline.loading
-                colBackground: Appearance.colors.colSecondaryContainer
-                colBackgroundHover: Appearance.colors.colSecondaryContainerHover
+                colBackground: DashboardLook.chip(Appearance.colors.colSecondaryContainer)
+                colBackgroundHover: DashboardLook.chip(Appearance.colors.colSecondaryContainerHover)
                 downAction: () => Qt.callLater(() => PresetsOnline.refresh())
                 contentItem: Item {
                     MaterialSymbol {
@@ -353,7 +353,7 @@ Item {
                 Layout.maximumWidth: 330
                 Layout.minimumWidth: 160
                 implicitHeight: 44
-                radius: 22
+                radius: DashboardLook.radius(22)
                 color: Appearance.colors.colLayer1
                 border.width: saveInput.activeFocus ? 2 : 0
                 border.color: Appearance.colors.colPrimary
@@ -388,7 +388,7 @@ Item {
                                 visible: saveInput.text === "" && !saveInput.activeFocus
                                 text: Translation.tr("Save current setup as…  name, description")
                                 font.pixelSize: Appearance.font.pixelSize.small
-                                color: Appearance.colors.colSubtext
+                                color: DashboardLook.subtext(Appearance.colors.colSubtext)
                             }
                         }
                     }
@@ -396,10 +396,10 @@ Item {
                     RippleButton {
                         implicitWidth: 36
                         implicitHeight: 36
-                        buttonRadius: 18
+                        buttonRadius: DashboardLook.radius(18)
                         enabled: saveInput.text.trim() !== ""
-                        colBackground: Appearance.colors.colPrimary
-                        colBackgroundHover: Appearance.colors.colPrimaryHover
+                        colBackground: DashboardLook.selected(Appearance.colors.colPrimary)
+                        colBackgroundHover: DashboardLook.selected(Appearance.colors.colPrimaryHover)
                         downAction: () => Qt.callLater(() => root.saveCurrent())
                         contentItem: Item {
                             MaterialSymbol {
@@ -418,9 +418,9 @@ Item {
                 visible: root.source !== "online"
                 implicitWidth: 44
                 implicitHeight: 44
-                buttonRadius: 22
-                colBackground: Appearance.colors.colSecondaryContainer
-                colBackgroundHover: Appearance.colors.colSecondaryContainerHover
+                buttonRadius: DashboardLook.radius(22)
+                colBackground: DashboardLook.chip(Appearance.colors.colSecondaryContainer)
+                colBackgroundHover: DashboardLook.chip(Appearance.colors.colSecondaryContainerHover)
                 downAction: () => Qt.callLater(() => zipImportDialog.open())
                 contentItem: Item {
                     MaterialSymbol {
@@ -443,9 +443,9 @@ Item {
                 visible: root.source === "mine"
                 implicitWidth: 44
                 implicitHeight: 44
-                buttonRadius: 22
-                colBackground: Appearance.colors.colSecondaryContainer
-                colBackgroundHover: Appearance.colors.colSecondaryContainerHover
+                buttonRadius: DashboardLook.radius(22)
+                colBackground: DashboardLook.chip(Appearance.colors.colSecondaryContainer)
+                colBackgroundHover: DashboardLook.chip(Appearance.colors.colSecondaryContainerHover)
                 downAction: () => Qt.callLater(() => Presets.openPresetsFolder())
                 contentItem: Item {
                     MaterialSymbol {
@@ -473,14 +473,14 @@ Item {
                 visible: Presets.githubBusy || Presets.githubError !== ""
                 text: Presets.githubError !== "" ? "error" : "cloud_sync"
                 iconSize: Appearance.font.pixelSize.small
-                color: Presets.githubError !== "" ? Appearance.colors.colError : Appearance.colors.colSubtext
+                color: Presets.githubError !== "" ? Appearance.colors.colError : DashboardLook.subtext(Appearance.colors.colSubtext)
             }
             StyledText {
                 Layout.fillWidth: true
                 visible: Presets.githubBusy || Presets.githubError !== ""
                 wrapMode: Text.Wrap
                 text: Presets.githubError !== "" ? Presets.githubError : Translation.tr("Talking to GitHub…")
-                color: Presets.githubError !== "" ? Appearance.colors.colError : Appearance.colors.colSubtext
+                color: Presets.githubError !== "" ? Appearance.colors.colError : DashboardLook.subtext(Appearance.colors.colSubtext)
                 font.pixelSize: Appearance.font.pixelSize.smaller
             }
             StyledText {
@@ -488,7 +488,7 @@ Item {
                 visible: Presets.lastSkippedKeys.length > 0
                 wrapMode: Text.Wrap
                 text: Translation.tr("Kept your current value for: %1").arg(Presets.lastSkippedKeys.join(", "))
-                color: Appearance.colors.colSubtext
+                color: DashboardLook.subtext(Appearance.colors.colSubtext)
                 font.pixelSize: Appearance.font.pixelSize.smaller
             }
         }
@@ -624,7 +624,7 @@ Item {
                                     visible: modelData.on
                                     width: 28
                                     height: 28
-                                    radius: 14
+                                    radius: DashboardLook.radius(14)
                                     color: Qt.rgba(0, 0, 0, 0.5)
 
                                     MaterialSymbol {
@@ -654,7 +654,7 @@ Item {
                 visible: root.source !== "online" && root.localEntries.length === 0
                 text: root.tokens.length > 0 ? Translation.tr("No presets match your search") : Translation.tr("No presets here yet")
                 font.pixelSize: Appearance.font.pixelSize.larger
-                color: Appearance.colors.colSubtext
+                color: DashboardLook.subtext(Appearance.colors.colSubtext)
             }
         }
 
@@ -768,11 +768,11 @@ Item {
                                 anchors.margins: 10
                                 implicitWidth: 38
                                 implicitHeight: 38
-                                buttonRadius: 19
+                                buttonRadius: DashboardLook.radius(19)
                                 enabled: PresetsOnline.downloadingName === ""
-                                colBackground: Appearance.colors.colPrimary
-                                colBackgroundHover: Appearance.colors.colPrimaryHover
-                                colRipple: Appearance.colors.colPrimaryActive
+                                colBackground: DashboardLook.selected(Appearance.colors.colPrimary)
+                                colBackgroundHover: DashboardLook.selected(Appearance.colors.colPrimaryHover)
+                                colRipple: DashboardLook.selected(Appearance.colors.colPrimaryActive)
                                 downAction: () => {
                                     const entry = onlineCell.modelData;
                                     Qt.callLater(() => PresetsOnline.download(entry));
@@ -795,7 +795,7 @@ Item {
                     visible: !PresetsOnline.loading && root.onlineEntries.length === 0
                     text: PresetsOnline.error !== "" ? PresetsOnline.error : root.tokens.length > 0 ? Translation.tr("No presets match your search") : Translation.tr("Nothing new to download")
                     font.pixelSize: Appearance.font.pixelSize.larger
-                    color: PresetsOnline.error !== "" ? Appearance.colors.colError : Appearance.colors.colSubtext
+                    color: PresetsOnline.error !== "" ? Appearance.colors.colError : DashboardLook.subtext(Appearance.colors.colSubtext)
                 }
             }
 
@@ -815,15 +815,15 @@ Item {
                     anchors.margins: 22
                     spacing: 10
 
-                    MaterialShapeWrappedMaterialSymbol {
+                    DashboardIcon {
                         Layout.alignment: Qt.AlignHCenter
-                        wrappedShape: MaterialShape.Shape.SoftBurst
+                        shape: MaterialShape.Shape.SoftBurst
                         text: "public"
                         iconSize: 30
                         fill: 1
                         padding: 14
-                        color: Appearance.colors.colPrimary
-                        colSymbol: Appearance.colors.colOnPrimary
+                        color: DashboardLook.iconFill(Appearance.colors.colPrimary)
+                        colSymbol: DashboardLook.iconInk(Appearance.colors.colOnPrimary)
                     }
                     StyledText {
                         Layout.alignment: Qt.AlignHCenter
@@ -846,9 +846,9 @@ Item {
                         Layout.alignment: Qt.AlignHCenter
                         implicitHeight: 44
                         horizontalPadding: 24
-                        buttonRadius: 22
-                        colBackground: Appearance.colors.colPrimary
-                        colBackgroundHover: Appearance.colors.colPrimaryHover
+                        buttonRadius: DashboardLook.radius(22)
+                        colBackground: DashboardLook.selected(Appearance.colors.colPrimary)
+                        colBackgroundHover: DashboardLook.selected(Appearance.colors.colPrimaryHover)
                         downAction: () => Qt.callLater(() => root.enableOnline())
                         contentItem: StyledText {
                             text: Translation.tr("Enable online presets")
@@ -908,7 +908,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         visible: root.importDropHover
-        radius: Appearance.rounding.large
+        radius: DashboardLook.radius(Appearance.rounding.large)
         color: ColorUtils.transparentize(Appearance.colors.colPrimaryContainer, 0.15)
         border.width: 2
         border.color: Appearance.colors.colPrimary

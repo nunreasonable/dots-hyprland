@@ -439,7 +439,7 @@ Item {
                                         visible: modelData.on
                                         width: 30
                                         height: 30
-                                        radius: 15
+                                        radius: DashboardLook.radius(15)
                                         color: Appearance.colors.colPrimary
 
                                         MaterialSymbol {
@@ -460,7 +460,7 @@ Item {
                                 anchors.margins: 8
                                 width: 30
                                 height: 30
-                                radius: 15
+                                radius: DashboardLook.radius(15)
                                 color: ColorUtils.transparentize(Appearance.colors.colLayer0, 0.25)
 
                                 MaterialSymbol {
@@ -518,7 +518,7 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
                     text: SpicyStuff.allowed ? Translation.tr("This folder contains spicy wallpapers.\nMake sure no one is looking before showing it.") : SpicyStuff.restriction
-                    color: Appearance.colors.colSubtext
+                    color: DashboardLook.subtext(Appearance.colors.colSubtext)
                 }
                 RowLayout {
                     Layout.alignment: Qt.AlignHCenter

@@ -25,14 +25,14 @@ DashboardCard {
             Layout.fillWidth: true
             spacing: 12
 
-            MaterialShapeWrappedMaterialSymbol {
+            DashboardIcon {
                 shape: root.tileShape
                 text: root.icon
                 iconSize: 24
                 fill: 1
                 padding: 10
-                color: Appearance.colors.colPrimary
-                colSymbol: Appearance.colors.colOnPrimary
+                color: DashboardLook.iconFill(Appearance.colors.colPrimary)
+                colSymbol: DashboardLook.iconInk(Appearance.colors.colOnPrimary)
             }
 
             StyledText {
@@ -65,10 +65,10 @@ DashboardCard {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     implicitHeight: 40
-                    buttonRadius: 20
-                    colBackground: modelData.primary ? Appearance.colors.colPrimary : Qt.rgba(1, 1, 1, 0.14)
-                    colBackgroundHover: modelData.primary ? Appearance.colors.colPrimaryHover : Qt.rgba(1, 1, 1, 0.26)
-                    colRipple: Qt.rgba(1, 1, 1, 0.3)
+                    buttonRadius: DashboardLook.radius(20)
+                    colBackground: modelData.primary ? DashboardLook.selected(Appearance.colors.colPrimary) : DashboardLook.veil(Qt.rgba(1, 1, 1, 0.14), 0.14)
+                    colBackgroundHover: modelData.primary ? DashboardLook.selected(Appearance.colors.colPrimaryHover) : DashboardLook.veil(Qt.rgba(1, 1, 1, 0.26), 0.26)
+                    colRipple: DashboardLook.veil(Qt.rgba(1, 1, 1, 0.3), 0.3)
                     downAction: () => {
                         const random = modelData.primary;
                         Qt.callLater(() => {
@@ -84,13 +84,13 @@ DashboardCard {
                         MaterialSymbol {
                             text: tool.modelData.icon
                             iconSize: 18
-                            color: tool.modelData.primary ? Appearance.colors.colOnPrimary : Appearance.colors.colOnPrimaryContainer
+                            color: tool.modelData.primary ? DashboardLook.onSelected(Appearance.colors.colOnPrimary) : Appearance.colors.colOnPrimaryContainer
                         }
                         StyledText {
                             text: tool.modelData.label
                             font.pixelSize: Appearance.font.pixelSize.small
                             font.weight: Font.Medium
-                            color: tool.modelData.primary ? Appearance.colors.colOnPrimary : Appearance.colors.colOnPrimaryContainer
+                            color: tool.modelData.primary ? DashboardLook.onSelected(Appearance.colors.colOnPrimary) : Appearance.colors.colOnPrimaryContainer
                         }
                         Item { Layout.fillWidth: true }
                     }

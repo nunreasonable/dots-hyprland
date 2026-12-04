@@ -49,14 +49,14 @@ DashboardCard {
             Layout.fillWidth: true
             spacing: 12
 
-            MaterialShapeWrappedMaterialSymbol {
+            DashboardIcon {
                 shape: root.tileShape
                 text: root.icon
                 iconSize: 22
                 fill: 1
                 padding: 9
-                color: Appearance.colors.colSecondary
-                colSymbol: Appearance.colors.colOnSecondary
+                color: DashboardLook.iconFill(Appearance.colors.colSecondary)
+                colSymbol: DashboardLook.iconInk(Appearance.colors.colOnSecondary)
             }
 
             StyledText {
@@ -98,7 +98,7 @@ DashboardCard {
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: 40
-            radius: 20
+            radius: DashboardLook.radius(20)
             color: Qt.rgba(1, 1, 1, 0.12)
             border.width: field.activeFocus ? 2 : 0
             border.color: Appearance.colors.colSecondary

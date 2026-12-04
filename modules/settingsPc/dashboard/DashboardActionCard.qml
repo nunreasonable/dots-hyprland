@@ -30,14 +30,14 @@ DashboardCard {
         RowLayout {
             Layout.fillWidth: true
 
-            MaterialShapeWrappedMaterialSymbol {
+            DashboardIcon {
                 shape: root.tileShape
                 text: root.icon
                 iconSize: 24
                 fill: 1
                 padding: 10
-                color: Appearance.colors.colSecondaryContainer
-                colSymbol: Appearance.colors.colOnSecondaryContainer
+                color: DashboardLook.iconFill(Appearance.colors.colSecondaryContainer)
+                colSymbol: DashboardLook.iconInk(Appearance.colors.colOnSecondaryContainer)
             }
 
             Item { Layout.fillWidth: true }
@@ -45,7 +45,7 @@ DashboardCard {
             Rectangle {
                 implicitHeight: 27
                 implicitWidth: pillLabel.implicitWidth + 20
-                radius: height / 2
+                radius: DashboardLook.radius(height / 2)
                 color: Qt.rgba(1, 1, 1, 0.12)
 
                 StyledText {
@@ -76,7 +76,7 @@ DashboardCard {
             visible: root.subtitleText !== ""
             text: root.subtitleText
             font.pixelSize: Appearance.font.pixelSize.smaller
-            color: Appearance.colors.colSubtext
+            color: DashboardLook.subtext(Appearance.colors.colSubtext)
             opacity: 0.8
             elide: Text.ElideRight
         }

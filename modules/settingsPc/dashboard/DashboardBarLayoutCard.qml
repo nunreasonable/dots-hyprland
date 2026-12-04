@@ -256,7 +256,7 @@ DashboardCard {
 
         implicitHeight: 34
         implicitWidth: isGap ? card.dragWidth : beingDragged ? 0 : chipRow.implicitWidth + 24
-        radius: height / 2
+        radius: DashboardLook.radius(height / 2)
         color: isGap ? "transparent" : lane === "tray" ? Qt.rgba(1, 1, 1, 0.1) : Appearance.colors.colSecondaryContainer
         border.width: isGap ? 2 : 0
         border.color: Appearance.colors.colPrimary
@@ -315,14 +315,14 @@ DashboardCard {
             Layout.fillWidth: true
             spacing: 12
 
-            MaterialShapeWrappedMaterialSymbol {
+            DashboardIcon {
                 shape: root.tileShape
                 text: root.icon
                 iconSize: 24
                 fill: 1
                 padding: 10
-                color: Appearance.colors.colPrimary
-                colSymbol: Appearance.colors.colOnPrimary
+                color: DashboardLook.iconFill(Appearance.colors.colPrimary)
+                colSymbol: DashboardLook.iconInk(Appearance.colors.colOnPrimary)
             }
 
             ColumnLayout {
@@ -337,7 +337,7 @@ DashboardCard {
                 StyledText {
                     text: Translation.tr("Drag widgets between zones · right-click to remove · drop on the tray to hide")
                     font.pixelSize: Appearance.font.pixelSize.smaller
-                    color: Appearance.colors.colSubtext
+                    color: DashboardLook.subtext(Appearance.colors.colSubtext)
                 }
             }
 
@@ -347,11 +347,11 @@ DashboardCard {
                 Layout.alignment: Qt.AlignTop
                 implicitHeight: 36
                 horizontalPadding: 14
-                buttonRadius: 18
+                buttonRadius: DashboardLook.radius(18)
                 enabled: root.usedIds.length > 0
-                colBackground: root.confirmClear ? Appearance.colors.colPrimary : Appearance.colors.colSecondaryContainer
-                colBackgroundHover: root.confirmClear ? Appearance.colors.colPrimaryHover : Appearance.colors.colSecondaryContainerHover
-                colRipple: root.confirmClear ? Appearance.colors.colPrimaryActive : Appearance.colors.colSecondaryContainerActive
+                colBackground: root.confirmClear ? DashboardLook.selected(Appearance.colors.colPrimary) : DashboardLook.chip(Appearance.colors.colSecondaryContainer)
+                colBackgroundHover: root.confirmClear ? DashboardLook.selected(Appearance.colors.colPrimaryHover) : DashboardLook.chip(Appearance.colors.colSecondaryContainerHover)
+                colRipple: root.confirmClear ? DashboardLook.selected(Appearance.colors.colPrimaryActive) : DashboardLook.chip(Appearance.colors.colSecondaryContainerActive)
                 downAction: () => Qt.callLater(() => {
                     if (root.confirmClear) root.clearAll();
                     else {
@@ -364,12 +364,12 @@ DashboardCard {
                     MaterialSymbol {
                         text: root.confirmClear ? "check" : "layers_clear"
                         iconSize: 18
-                        color: root.confirmClear ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSecondaryContainer
+                        color: root.confirmClear ? DashboardLook.onSelected(Appearance.colors.colOnPrimary) : DashboardLook.chipInk(Appearance.colors.colOnSecondaryContainer)
                     }
                     StyledText {
                         text: root.confirmClear ? Translation.tr("Tap again to clear") : Translation.tr("Clear all")
                         font.pixelSize: Appearance.font.pixelSize.small
-                        color: root.confirmClear ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSecondaryContainer
+                        color: root.confirmClear ? DashboardLook.onSelected(Appearance.colors.colOnPrimary) : DashboardLook.chipInk(Appearance.colors.colOnSecondaryContainer)
                     }
                 }
             }
@@ -395,7 +395,7 @@ DashboardCard {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     Layout.preferredWidth: 1
-                    radius: 20
+                    radius: DashboardLook.radius(20)
                     color: hovered ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.06)
                     border.width: hovered ? 2 : 0
                     border.color: Appearance.colors.colPrimary
@@ -415,14 +415,14 @@ DashboardCard {
                             MaterialSymbol {
                                 text: laneBox.modelData.icon
                                 iconSize: 16
-                                color: Appearance.colors.colSubtext
+                                color: DashboardLook.subtext(Appearance.colors.colSubtext)
                             }
                             StyledText {
                                 text: laneBox.modelData.title.toUpperCase()
                                 font.pixelSize: Appearance.font.pixelSize.smaller
                                 font.weight: Font.Bold
                                 font.letterSpacing: 1.2
-                                color: Appearance.colors.colSubtext
+                                color: DashboardLook.subtext(Appearance.colors.colSubtext)
                             }
                         }
 
@@ -469,7 +469,7 @@ DashboardCard {
                         visible: laneBox.modelData.list.length === 0 && !(root.drag !== null && root.hoverLane === laneBox.laneId)
                         text: Translation.tr("Drop here")
                         font.pixelSize: Appearance.font.pixelSize.small
-                        color: Appearance.colors.colSubtext
+                        color: DashboardLook.subtext(Appearance.colors.colSubtext)
                         opacity: 0.6
                     }
                 }
@@ -480,7 +480,7 @@ DashboardCard {
             id: trayArea
             Layout.fillWidth: true
             Layout.preferredHeight: Math.min(trayFlow.implicitHeight + 48, 190)
-            radius: 20
+            radius: DashboardLook.radius(20)
             color: root.drag !== null && root.hoverLane === "tray" ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.04)
             border.width: root.drag !== null && root.hoverLane === "tray" ? 2 : 1
             border.color: root.drag !== null && root.hoverLane === "tray" ? Appearance.colors.colError : Appearance.colors.colOutlineVariant
@@ -495,7 +495,7 @@ DashboardCard {
                     font.pixelSize: Appearance.font.pixelSize.smaller
                     font.weight: Font.Bold
                     font.letterSpacing: 1.2
-                    color: Appearance.colors.colSubtext
+                    color: DashboardLook.subtext(Appearance.colors.colSubtext)
                 }
 
                 StyledFlickable {

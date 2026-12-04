@@ -28,14 +28,14 @@ DashboardCard {
             Layout.fillWidth: true
             spacing: 12
 
-            MaterialShapeWrappedMaterialSymbol {
+            DashboardIcon {
                 shape: root.tileShape
                 text: root.icon
                 iconSize: 24
                 fill: 1
                 padding: 10
-                color: Appearance.colors.colPrimary
-                colSymbol: Appearance.colors.colOnPrimary
+                color: DashboardLook.iconFill(Appearance.colors.colPrimary)
+                colSymbol: DashboardLook.iconInk(Appearance.colors.colOnPrimary)
             }
 
             ColumnLayout {
@@ -63,7 +63,7 @@ DashboardCard {
             Rectangle {
                 implicitWidth: 44
                 implicitHeight: 44
-                radius: 14
+                radius: DashboardLook.radius(14)
                 color: Qt.rgba(1, 1, 1, 0.12)
 
                 CustomIcon {

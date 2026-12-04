@@ -218,7 +218,7 @@ Item {
                         anchors.bottomMargin: (!mockBar.vertical && mockBar.far) ? mockBar.thickness + mockBar.gap + 14 : 14
                         width: 168
                         height: 34
-                        radius: 17
+                        radius: DashboardLook.radius(17)
                         color: Qt.rgba(0, 0, 0, 0.5)
 
                         Row {
@@ -291,10 +291,10 @@ Item {
                             visible: root.renaming
                             implicitWidth: 36
                             implicitHeight: 36
-                            buttonRadius: 18
-                            colBackground: Appearance.colors.colPrimary
-                            colBackgroundHover: Appearance.colors.colPrimaryHover
-                            colRipple: Appearance.colors.colPrimaryActive
+                            buttonRadius: DashboardLook.radius(18)
+                            colBackground: DashboardLook.selected(Appearance.colors.colPrimary)
+                            colBackgroundHover: DashboardLook.selected(Appearance.colors.colPrimaryHover)
+                            colRipple: DashboardLook.selected(Appearance.colors.colPrimaryActive)
                             downAction: () => Qt.callLater(() => root.commitRename())
                             contentItem: MaterialSymbol {
                                 anchors.centerIn: parent
@@ -358,7 +358,7 @@ Item {
                             Rectangle {
                                 implicitWidth: 36
                                 implicitHeight: 36
-                                radius: 12
+                                radius: DashboardLook.radius(12)
                                 color: Appearance.colors.colSecondary
 
                                 MaterialSymbol {
@@ -409,7 +409,7 @@ Item {
             RippleButton {
                 implicitHeight: 48
                 horizontalPadding: 20
-                buttonRadius: 24
+                buttonRadius: DashboardLook.radius(24)
                 colBackground: Appearance.colors.colLayer1
                 colBackgroundHover: Appearance.colors.colLayer1Hover
                 downAction: () => Qt.callLater(() => root.back())
@@ -453,9 +453,9 @@ Item {
                     visible: !root.online && modelData.scope.includes(root.preset.source) && (!modelData.own || !(root.info.origin ?? "")) && (modelData.id === "upload" ? !Presets.isPublished(root.preset.name) : (!modelData.published || Presets.isPublished(root.preset.name)))
                     implicitHeight: 48
                     horizontalPadding: 18
-                    buttonRadius: 24
-                    colBackground: unshareArmed ? Appearance.colors.colPrimary : armed ? Appearance.colors.colError : done ? Appearance.m3colors.m3success : Appearance.colors.colLayer1
-                    colBackgroundHover: unshareArmed ? Appearance.colors.colPrimaryHover : armed ? Appearance.colors.colError : done ? Appearance.m3colors.m3success : Appearance.colors.colLayer1Hover
+                    buttonRadius: DashboardLook.radius(24)
+                    colBackground: unshareArmed ? DashboardLook.selected(Appearance.colors.colPrimary) : armed ? Appearance.colors.colError : done ? Appearance.m3colors.m3success : Appearance.colors.colLayer1
+                    colBackgroundHover: unshareArmed ? DashboardLook.selected(Appearance.colors.colPrimaryHover) : armed ? Appearance.colors.colError : done ? Appearance.m3colors.m3success : Appearance.colors.colLayer1Hover
                     downAction: () => {
                         const id = modelData.id;
                         Qt.callLater(() => {
@@ -502,11 +502,11 @@ Item {
                             text: secondary.done ? "check_circle" : secondary.modelData.icon
                             iconSize: 20
                             fill: secondary.done ? 1 : 0
-                            color: secondary.unshareArmed ? Appearance.colors.colOnPrimary : secondary.armed ? Appearance.colors.colOnError : secondary.done ? Appearance.m3colors.m3onSuccess : Appearance.colors.colOnLayer1
+                            color: secondary.unshareArmed ? DashboardLook.onSelected(Appearance.colors.colOnPrimary) : secondary.armed ? Appearance.colors.colOnError : secondary.done ? Appearance.m3colors.m3onSuccess : Appearance.colors.colOnLayer1
                         }
                         StyledText {
                             text: secondary.unshareArmed ? Translation.tr("Tap again to remove") : secondary.armed ? Translation.tr("Tap again to delete") : secondary.done ? (secondary.modelData.id === "export" ? Translation.tr("Exported") : secondary.modelData.id === "install" ? Translation.tr("Installed") : Translation.tr("Overwritten")) : secondary.modelData.label
-                            color: secondary.unshareArmed ? Appearance.colors.colOnPrimary : secondary.armed ? Appearance.colors.colOnError : secondary.done ? Appearance.m3colors.m3onSuccess : Appearance.colors.colOnLayer1
+                            color: secondary.unshareArmed ? DashboardLook.onSelected(Appearance.colors.colOnPrimary) : secondary.armed ? Appearance.colors.colOnError : secondary.done ? Appearance.m3colors.m3onSuccess : Appearance.colors.colOnLayer1
                         }
                     }
                 }
@@ -515,10 +515,10 @@ Item {
             RippleButton {
                 implicitHeight: 48
                 horizontalPadding: 26
-                buttonRadius: 24
-                colBackground: Appearance.colors.colPrimary
-                colBackgroundHover: Appearance.colors.colPrimaryHover
-                colRipple: Appearance.colors.colPrimaryActive
+                buttonRadius: DashboardLook.radius(24)
+                colBackground: DashboardLook.selected(Appearance.colors.colPrimary)
+                colBackgroundHover: DashboardLook.selected(Appearance.colors.colPrimaryHover)
+                colRipple: DashboardLook.selected(Appearance.colors.colPrimaryActive)
                 enabled: root.online ? PresetsOnline.downloadingName === "" : true
                 downAction: () => Qt.callLater(() => root.applyRequested())
                 contentItem: RowLayout {

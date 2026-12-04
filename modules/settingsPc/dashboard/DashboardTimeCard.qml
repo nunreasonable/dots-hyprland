@@ -51,14 +51,14 @@ DashboardCard {
             RowLayout {
                 spacing: 12
 
-                MaterialShapeWrappedMaterialSymbol {
+                DashboardIcon {
                     shape: root.tileShape
                     text: root.icon
                     iconSize: 22
                     fill: 1
                     padding: 9
-                    color: Appearance.colors.colPrimary
-                    colSymbol: Appearance.colors.colOnPrimary
+                    color: DashboardLook.iconFill(Appearance.colors.colPrimary)
+                    colSymbol: DashboardLook.iconInk(Appearance.colors.colOnPrimary)
                 }
 
                 StyledText {

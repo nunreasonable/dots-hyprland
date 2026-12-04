@@ -15,7 +15,7 @@ Item {
 
     readonly property real rowHeight: 140
     readonly property real headerHeight: 36
-    readonly property real gap: 12
+    readonly property real gap: DashboardLook.gap(12)
 
     readonly property var shapePool: [
         MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Gem, MaterialShape.Shape.Pentagon,
@@ -605,20 +605,20 @@ Item {
                     readonly property bool selected: root.activeSection === modelData.index
                     implicitHeight: 34
                     implicitWidth: chipRow.implicitWidth + 28
-                    buttonRadius: 8
+                    buttonRadius: DashboardLook.radius(8)
                     toggled: selected
                     colBackground: "transparent"
-                    colBackgroundToggled: Appearance.colors.colSecondaryContainer
-                    colBackgroundToggledHover: Appearance.colors.colSecondaryContainerHover
-                    colRippleToggled: Appearance.colors.colSecondaryContainerActive
+                    colBackgroundToggled: DashboardLook.selected(Appearance.colors.colSecondaryContainer)
+                    colBackgroundToggledHover: DashboardLook.selected(Appearance.colors.colSecondaryContainerHover)
+                    colRippleToggled: DashboardLook.selected(Appearance.colors.colSecondaryContainerActive)
                     onClicked: root.scrollToSection(chip.modelData.index)
 
                     Rectangle {
                         anchors.fill: parent
                         radius: chip.buttonRadius
                         color: "transparent"
-                        border.width: chip.selected ? 0 : 1
-                        border.color: Appearance.colors.colOutlineVariant
+                        border.width: chip.selected ? 0 : Math.max(1, DashboardLook.borderWidth)
+                        border.color: DashboardLook.borderWidth > 0 ? DashboardLook.borderColor : Appearance.colors.colOutlineVariant
                     }
 
                     contentItem: Item {
@@ -631,14 +631,14 @@ Item {
                                 visible: chip.selected
                                 text: "check"
                                 iconSize: Appearance.font.pixelSize.larger
-                                color: Appearance.colors.colOnSecondaryContainer
+                                color: DashboardLook.onSelected(Appearance.colors.colOnSecondaryContainer)
                             }
 
                             StyledText {
                                 text: chip.modelData.title
                                 font.pixelSize: Appearance.font.pixelSize.small
                                 font.weight: Font.Medium
-                                color: chip.selected ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnSurfaceVariant
+                                color: chip.selected ? DashboardLook.onSelected(Appearance.colors.colOnSecondaryContainer) : Appearance.colors.colOnSurfaceVariant
                             }
                         }
                     }
@@ -758,8 +758,8 @@ Item {
                             spacing: 10
 
                             Rectangle {
-                                radius: height / 2
-                                color: Appearance.colors.colPrimaryContainer
+                                radius: DashboardLook.radius(height / 2)
+                                color: DashboardLook.selected(Appearance.colors.colPrimaryContainer)
                                 implicitHeight: 32
                                 implicitWidth: headerChip.implicitWidth + 22
 
@@ -772,13 +772,13 @@ Item {
                                         text: slot.modelData.icon
                                         iconSize: 18
                                         fill: 1
-                                        color: Appearance.colors.colOnPrimaryContainer
+                                        color: DashboardLook.onSelected(Appearance.colors.colOnPrimaryContainer)
                                     }
                                     StyledText {
                                         text: slot.modelData.title
                                         font.pixelSize: Appearance.font.pixelSize.normal
                                         font.weight: Font.DemiBold
-                                        color: Appearance.colors.colOnPrimaryContainer
+                                        color: DashboardLook.onSelected(Appearance.colors.colOnPrimaryContainer)
                                     }
                                 }
                             }
@@ -786,7 +786,7 @@ Item {
                             StyledText {
                                 text: slot.modelData.count
                                 font.pixelSize: Appearance.font.pixelSize.small
-                                color: Appearance.colors.colSubtext
+                                color: DashboardLook.subtext(Appearance.colors.colSubtext)
                             }
 
                             Rectangle {
@@ -795,7 +795,7 @@ Item {
                                 radius: 1
                                 gradient: Gradient {
                                     orientation: Gradient.Horizontal
-                                    GradientStop { position: 0; color: Appearance.colors.colPrimary }
+                                    GradientStop { position: 0; color: DashboardLook.ink(Appearance.colors.colPrimary) }
                                     GradientStop { position: 0.35; color: Appearance.colors.colOutlineVariant }
                                     GradientStop { position: 1; color: "transparent" }
                                 }
@@ -807,7 +807,7 @@ Item {
                                 font.pixelSize: Appearance.font.pixelSize.smaller
                                 font.weight: Font.Bold
                                 font.letterSpacing: 1.5
-                                color: Appearance.colors.colSubtext
+                                color: DashboardLook.subtext(Appearance.colors.colSubtext)
                                 opacity: 0.7
                             }
                         }
@@ -1191,8 +1191,10 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        radius: Appearance.rounding.large
-        color: Appearance.colors.colLayer1
+        radius: DashboardLook.styled ? DashboardLook.cardRadius : Appearance.rounding.large
+        color: DashboardLook.fill(Appearance.colors.colLayer1)
+        border.width: DashboardLook.borderWidth
+        border.color: DashboardLook.borderColor
         opacity: root.classicOpen ? 1 : 0
         scale: root.classicOpen ? 1 : 0.97
         visible: opacity > 0.01
@@ -1223,7 +1225,7 @@ Item {
                 RippleButton {
                     implicitWidth: 40
                     implicitHeight: 40
-                    buttonRadius: 20
+                    buttonRadius: DashboardLook.radius(20)
                     colBackground: Appearance.colors.colLayer2
                     colBackgroundHover: Appearance.colors.colLayer2Hover
                     onClicked: root.closeClassic()
@@ -1244,7 +1246,7 @@ Item {
                     text: root.classicPage?.icon ?? "settings"
                     iconSize: Appearance.font.pixelSize.larger
                     fill: 1
-                    color: Appearance.colors.colPrimary
+                    color: DashboardLook.ink(Appearance.colors.colPrimary)
                 }
 
                 StyledText {
@@ -1262,7 +1264,7 @@ Item {
                     font.pixelSize: Appearance.font.pixelSize.smaller
                     font.weight: Font.Bold
                     font.letterSpacing: 1.5
-                    color: Appearance.colors.colSubtext
+                    color: DashboardLook.subtext(Appearance.colors.colSubtext)
                     opacity: 0.7
                 }
             }

@@ -32,7 +32,7 @@ DashboardCard {
         StyledText {
             text: accentRow.label
             font.pixelSize: Appearance.font.pixelSize.smaller
-            color: Appearance.colors.colSubtext
+            color: DashboardLook.subtext(Appearance.colors.colSubtext)
         }
 
         Item { Layout.fillWidth: true }
@@ -102,14 +102,14 @@ DashboardCard {
             Layout.bottomMargin: 12
             spacing: 12
 
-            MaterialShapeWrappedMaterialSymbol {
+            DashboardIcon {
                 shape: MaterialShape.Shape.Flower
                 text: "palette"
                 iconSize: 26
                 fill: 1
                 padding: 11
-                color: Appearance.colors.colTertiary
-                colSymbol: Appearance.colors.colOnTertiary
+                color: DashboardLook.iconFill(Appearance.colors.colTertiary)
+                colSymbol: DashboardLook.iconInk(Appearance.colors.colOnTertiary)
             }
 
             ColumnLayout {
@@ -124,7 +124,7 @@ DashboardCard {
                 StyledText {
                     text: ColorSchemes.currentScheme?.name ?? Translation.tr("From wallpaper")
                     font.pixelSize: Appearance.font.pixelSize.smaller
-                    color: Appearance.colors.colSubtext
+                    color: DashboardLook.subtext(Appearance.colors.colSubtext)
                 }
             }
 
@@ -167,10 +167,10 @@ DashboardCard {
 
                             width: root.tileWidth
                             height: tiles.height
-                            buttonRadius: 18
-                            colBackground: selected ? Appearance.colors.colPrimaryContainer : Appearance.colors.colSecondaryContainer
-                            colBackgroundHover: selected ? Appearance.colors.colPrimaryContainerHover : Appearance.colors.colSecondaryContainerHover
-                            colRipple: selected ? Appearance.colors.colPrimaryContainerActive : Appearance.colors.colSecondaryContainerActive
+                            buttonRadius: DashboardLook.radius(18)
+                            colBackground: selected ? Appearance.colors.colPrimaryContainer : DashboardLook.chip(Appearance.colors.colSecondaryContainer)
+                            colBackgroundHover: selected ? Appearance.colors.colPrimaryContainerHover : DashboardLook.chip(Appearance.colors.colSecondaryContainerHover)
+                            colRipple: selected ? Appearance.colors.colPrimaryContainerActive : DashboardLook.chip(Appearance.colors.colSecondaryContainerActive)
                             downAction: () => {
                                 const value = modelData.value;
                                 Qt.callLater(() => {
@@ -199,7 +199,7 @@ DashboardCard {
 
                                             width: (tile.width - 8 - 5 * (tile.dots.length - 1)) / Math.max(1, tile.dots.length)
                                             height: 22
-                                            radius: 11
+                                            radius: DashboardLook.radius(11)
                                             color: modelData
                                         }
                                     }
@@ -272,7 +272,7 @@ DashboardCard {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 38
                     height: 38
-                    radius: 19
+                    radius: DashboardLook.radius(19)
                     color: Appearance.colors.colSecondaryContainer
                     opacity: shown ? (arrowArea.containsMouse ? 1 : 0.85) : 0
                     visible: opacity > 0.01

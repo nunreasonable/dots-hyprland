@@ -31,10 +31,10 @@ DashboardCard {
 
         signal clicked()
 
-        radius: 22
+        radius: DashboardLook.radius(22)
         color: Appearance.colors.colLayer2
         border.width: active ? 4 : 0
-        border.color: accent
+        border.color: DashboardLook.selected(accent)
         opacity: active ? 1 : 0.6
 
         Behavior on opacity {
@@ -67,8 +67,8 @@ DashboardCard {
             anchors.margins: 10
             width: chip.implicitWidth + 24
             height: 34
-            radius: 17
-            color: tile.accent
+            radius: DashboardLook.radius(17)
+            color: DashboardLook.selected(tile.accent)
 
             Behavior on color {
                 ColorAnimation { duration: 200 }
@@ -83,13 +83,13 @@ DashboardCard {
                     text: tile.icon
                     iconSize: 18
                     fill: 1
-                    color: tile.onAccent
+                    color: DashboardLook.styled ? DashboardLook.selectedInk : tile.onAccent
                 }
                 StyledText {
                     text: tile.label
                     font.pixelSize: Appearance.font.pixelSize.small
                     font.weight: Font.Medium
-                    color: tile.onAccent
+                    color: DashboardLook.styled ? DashboardLook.selectedInk : tile.onAccent
                 }
             }
         }
@@ -129,10 +129,10 @@ DashboardCard {
         anchors.centerIn: parent
         implicitWidth: 48
         implicitHeight: 48
-        buttonRadius: 24
-        colBackground: root.synced ? Appearance.colors.colPrimary : Appearance.colors.colLayer2
-        colBackgroundHover: root.synced ? Appearance.colors.colPrimary : Appearance.colors.colLayer2Hover
-        colRipple: Qt.rgba(1, 1, 1, 0.3)
+        buttonRadius: DashboardLook.radius(24)
+        colBackground: root.synced ? DashboardLook.selected(Appearance.colors.colPrimary) : Appearance.colors.colLayer2
+        colBackgroundHover: root.synced ? DashboardLook.selected(Appearance.colors.colPrimary) : Appearance.colors.colLayer2Hover
+        colRipple: DashboardLook.veil(Qt.rgba(1, 1, 1, 0.3), 0.3)
         downAction: () => Qt.callLater(() => root.syncToggled(!root.synced))
 
         contentItem: MaterialSymbol {
@@ -141,7 +141,7 @@ DashboardCard {
             text: root.synced ? "link" : "link_off"
             iconSize: 24
             fill: root.synced ? 1 : 0
-            color: root.synced ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer2
+            color: root.synced ? DashboardLook.onSelected(Appearance.colors.colOnPrimary) : Appearance.colors.colOnLayer2
         }
     }
 }
