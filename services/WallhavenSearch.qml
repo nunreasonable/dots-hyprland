@@ -59,13 +59,30 @@ Singleton {
         }
     }
 
+    property bool migrating: false
+
+    Connections {
+        target: KeyringStorage
+        function onSaved(ok) {
+            if (!root.migrating)
+                return;
+            root.migrating = false;
+            if (ok)
+                root.migrateApiKey();
+        }
+    }
+
     function migrateApiKey() {
         const legacyKey = Config.options?.wallpaperSelector?.wallhavenApiKey ?? "";
-        if (!Config.ready || !KeyringStorage.loaded || legacyKey.length === 0)
+        if (!Config.ready || !KeyringStorage.loaded || legacyKey.length === 0 || root.migrating)
             return;
-        if (root.apiKey.length === 0)
+        if (root.apiKey.length === 0) {
+            root.migrating = !Platform.isWindows;
             KeyringStorage.setNestedField(["apiKeys", "wallhaven"], legacyKey);
-        if (Platform.isWindows && !KeyringStorage.storedText().includes(JSON.stringify(root.apiKey)))
+            if (!Platform.isWindows)
+                return;
+        }
+        if (Platform.isWindows && !(KeyringStorage.storedText() ?? "").includes(JSON.stringify(root.apiKey)))
             return;
         Config.options.wallpaperSelector.wallhavenApiKey = "";
     }

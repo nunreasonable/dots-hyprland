@@ -16,8 +16,10 @@ Singleton {
     id: root
 
     signal dataChanged()
+    signal saved(bool ok)
 
     property bool loaded: false
+    property bool readFailed: false
     property var keyringData: ({})
     
     property var properties: {
@@ -39,14 +41,37 @@ Singleton {
     }
 
     function storedText() {
-        let raw = WindowsNative.credentials?.read(root.credentialTarget(0)) ?? "";
-        for (let index = 1; raw && index < 64; index++) {
-            const part = WindowsNative.credentials.read(root.credentialTarget(index));
+        const credentials = WindowsNative.credentials;
+        if (!credentials)
+            return null;
+        let raw = credentials.read(root.credentialTarget(0));
+        if (!raw)
+            return credentials.exists(root.credentialTarget(0)) ? null : "";
+        for (let index = 1; index < 64 && credentials.exists(root.credentialTarget(index)); index++) {
+            const part = credentials.read(root.credentialTarget(index));
             if (!part)
-                break;
+                return null;
             raw += part;
         }
         return raw;
+    }
+
+    function readStored() {
+        const raw = root.storedText();
+        root.readFailed = raw === null;
+        if (raw === null) {
+            console.error("[KeyringStorage] Could not read the stored credential, keeping it untouched.");
+            return null;
+        }
+        if (raw.length === 0)
+            return {};
+        try {
+            const data = JSON.parse(raw);
+            if (data && typeof data === "object")
+                return data;
+        } catch (e) {}
+        console.error("[KeyringStorage] Failed to parse stored credential, starting empty.");
+        return {};
     }
     onLoadedChanged: {
         if (!root.loaded || root.pendingFields.length === 0)
@@ -62,6 +87,11 @@ Singleton {
             root.pendingFields = root.pendingFields.concat([{ path: path, value: value }]);
             root.fetchKeyringData();
             return;
+        }
+        if (Platform.isWindows) {
+            const stored = root.readStored();
+            if (stored !== null)
+                root.keyringData = stored;
         }
         if (!root.keyringData) root.keyringData = {};
         let keys = path;
@@ -100,17 +130,7 @@ Singleton {
                 Qt.callLater(() => root.fetchKeyringData());
                 return;
             }
-            const raw = root.storedText();
-            if (raw && raw.length > 0) {
-                try {
-                    root.keyringData = JSON.parse(raw);
-                } catch (e) {
-                    console.error("[KeyringStorage] Failed to parse stored credential, starting empty.");
-                    root.keyringData = {};
-                }
-            } else {
-                root.keyringData = {};
-            }
+            root.keyringData = root.readStored() ?? {};
             root.loaded = true;
             return;
         }
@@ -125,16 +145,25 @@ Singleton {
                 Qt.callLater(() => root.saveKeyringData());
                 return;
             }
+            if (root.readFailed) {
+                console.error("[KeyringStorage] Not saving, the stored credential could not be read.");
+                root.saved(false);
+                return;
+            }
             const text = JSON.stringify(root.keyringData);
             let count = 0;
+            let ok = true;
             for (let start = 0; start === 0 || start < text.length; start += root.credentialPartLength) {
-                if (!WindowsNative.credentials.write(root.credentialTarget(count), text.slice(start, start + root.credentialPartLength)))
+                if (!WindowsNative.credentials.write(root.credentialTarget(count), text.slice(start, start + root.credentialPartLength))) {
                     console.error(`[KeyringStorage] Failed to save part ${count} of the stored credential.`);
+                    ok = false;
+                }
                 count++;
             }
             for (let index = count; index < 64 && WindowsNative.credentials.exists(root.credentialTarget(index)); index++)
                 WindowsNative.credentials.remove(root.credentialTarget(index));
             root.dataChanged();
+            root.saved(ok);
             return;
         }
         saveData.stdinEnabled = true;
@@ -155,6 +184,7 @@ Singleton {
                 stdinEnabled = false // End input stream
             }
         }
+        onExited: (exitCode, exitStatus) => root.saved(exitCode === 0)
     }
 
     Process {
