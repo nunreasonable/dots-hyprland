@@ -118,7 +118,7 @@ Item {
                     text: "chevron_left"
                     iconSize: Appearance.font.pixelSize.larger
                     horizontalAlignment: Text.AlignHCenter
-                    color: Appearance.colors.colOnLayer1
+                    color: StyleTheme.key === "aquario" ? AquarioTheme.text : Appearance.colors.colOnLayer1
                 }
             }
             CalendarHeaderButton {
@@ -131,7 +131,7 @@ Item {
                     text: "chevron_right"
                     iconSize: Appearance.font.pixelSize.larger
                     horizontalAlignment: Text.AlignHCenter
-                    color: Appearance.colors.colOnLayer1
+                    color: StyleTheme.key === "aquario" ? AquarioTheme.text : Appearance.colors.colOnLayer1
                 }
             }
         }
@@ -185,7 +185,7 @@ Item {
                 anchors.centerIn: parent
                 visible: selectedDayEvents.length === 0
                 text: Translation.tr("No events")
-                color: Appearance.colors.colSubtext
+                color: StyleTheme.key === "aquario" ? AquarioTheme.textWeak : Appearance.colors.colSubtext
             }
 
             StyledListView {
@@ -226,7 +226,7 @@ Item {
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
                                 font.pixelSize: Appearance.font.pixelSize.smaller
-                                color: Appearance.colors.colSubtext
+                                color: StyleTheme.key === "aquario" ? AquarioTheme.textWeak : Appearance.colors.colSubtext
                                 text: modelData.location
                                     ? `${eventTimeText(modelData)} · ${modelData.location}`
                                     : eventTimeText(modelData)
