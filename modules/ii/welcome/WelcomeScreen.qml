@@ -316,13 +316,18 @@ Scope {
                                                     color: Appearance.colors.colPrimary
                                                 }
                                                 ColumnLayout {
+                                                    Layout.fillWidth: true
                                                     spacing: 0
                                                     StyledText {
+                                                        Layout.fillWidth: true
+                                                        elide: Text.ElideRight
                                                         text: componentCard.modelData.name
                                                         font.weight: Font.Medium
                                                         font.pixelSize: Appearance.font.pixelSize.small
                                                     }
                                                     StyledText {
+                                                        Layout.fillWidth: true
+                                                        elide: Text.ElideRight
                                                         text: componentCard.modelData.role
                                                         color: Appearance.colors.colSubtext
                                                         font.pixelSize: Appearance.font.pixelSize.smaller
