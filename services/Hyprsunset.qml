@@ -59,8 +59,9 @@ Singleton {
     readonly property real manualMaxAgeMs: 24 * 60 * 60 * 1000
     function saveManual() {
         if (!Persistent.ready) return;
+        const since = Persistent.states.nightLight.manual === -1 ? Date.now() : Persistent.states.nightLight.manualAt;
         Persistent.states.nightLight.manual = root.manualActive === undefined ? -1 : (root.manualActive ? 1 : 0);
-        Persistent.states.nightLight.manualAt = root.manualActive === undefined ? 0 : Date.now();
+        Persistent.states.nightLight.manualAt = root.manualActive === undefined ? 0 : since;
     }
     function restoreManual() {
         if (!Persistent.ready) return;
