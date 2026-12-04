@@ -15,6 +15,7 @@ Item {
 
     MaterialShape {
         id: bubble
+        visible: !WidgetTheme.styled
         z: 5
         // sides: root.isMonth ? 1 : 4
         shape: root.isMonth ? MaterialShape.Shape.Pill : MaterialShape.Shape.Pentagon
@@ -23,11 +24,23 @@ Item {
         implicitSize: targetSize
     }
 
+    Rectangle {
+        visible: WidgetTheme.styled
+        z: 5
+        anchors.centerIn: parent
+        width: root.targetSize
+        height: root.isMonth ? root.targetSize * 0.7 : root.targetSize
+        radius: WidgetTheme.shapeRadius(height / 2)
+        color: root.isMonth ? WidgetTheme.tile : WidgetTheme.accent
+        border.width: WidgetTheme.tileBorderWidth
+        border.color: WidgetTheme.tileBorderColor
+    }
+
     StyledText {
         id: bubbleText
         z: 6
         anchors.centerIn: parent
-        color: root.isMonth ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnTertiaryContainer
+        color: WidgetTheme.styled ? (root.isMonth ? WidgetTheme.tileText : WidgetTheme.accentContent) : root.isMonth ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnTertiaryContainer
         font {
             family: Appearance.font.family.expressive
             pixelSize: 30
