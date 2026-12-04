@@ -85,8 +85,14 @@ Singleton {
             if (!(key in scheme) && root._termDefaults[key] !== undefined)
                 Appearance.m3colors[key] = root._termDefaults[key]
         root.applying = false
+        if (root.styleScheme !== scheme && !root.reapplied) {
+            root.reapplied = true
+            root.applyGenerated()
+        }
+        root.reapplied = false
     }
 
+    property bool reapplied: false
     property string pendingAccentColor: ""
 
     function syncAccentColor(primary) {
