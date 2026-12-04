@@ -750,13 +750,31 @@ Singleton {
         id: emptyFolderModel
     }
 
+    function wordOrders(words) {
+        if (words.length <= 1)
+            return [words];
+        const orders = [];
+        words.forEach((word, i) => {
+            for (const rest of root.wordOrders(words.filter((_, j) => j !== i)))
+                orders.push([word, ...rest]);
+        });
+        return orders;
+    }
+
+    function searchFilters(query) {
+        const words = [...new Set(query.split(" ").filter(s => s.length > 0))];
+        const orders = root.wordOrders(words.slice(0, 4)).map(order => order.concat(words.slice(4)));
+        const stems = [...new Set(orders.map(order => order.map(word => `*${word}*`).join("")))];
+        return [].concat(...root.extensions.map(ext => stems.map(stem => `*${stem}*.${ext}`)));
+    }
+
     // Folder model
     Component {
         id: folderModelComponent
         FolderListModelWithHistory {
             folder: root._requestedDirectory
             caseSensitive: false
-            nameFilters: root.extensions.map(ext => `*${root.searchQuery.split(" ").filter(s => s.length > 0).map(s => `*${s}*`).join("")}*.${ext}`)
+            nameFilters: root.searchFilters(root.searchQuery)
             showDirs: true
             showDotAndDotDot: false
             showOnlyReadable: true
