@@ -151,7 +151,7 @@ def main():
     for path in files[:MAX_SESSIONS]:
         try:
             sessions.append(session(path))
-        except OSError:
+        except Exception:
             continue
     json.dump({"sessions": sessions, "longContext": long_context()}, sys.stdout, ensure_ascii=False)
 
