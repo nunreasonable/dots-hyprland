@@ -193,6 +193,7 @@ Scope {
 
                             StyleFrame {
                                 radius: dockVisualBackground.radius
+                                visible: StyleTheme.surface.frame && Config.options.dock.showBackground && !SekaiTheme.active
                             }
                         }
 
