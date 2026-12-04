@@ -211,7 +211,7 @@ Column {
             }
             Item {
                 anchors.verticalCenter: parent.verticalCenter
-                implicitWidth: commentText.implicitWidth + root.columnSpacing
+                implicitWidth: commentText.width + root.columnSpacing
                 implicitHeight: commentText.implicitHeight
                 StyledText {
                     id: commentText
