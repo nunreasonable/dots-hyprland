@@ -146,31 +146,49 @@ Item {
             visible: StyleTheme.surface.frame && !SekaiTheme.active
         }
 
-        Loader {
-            active: QuadrinhoTheme.active
-            anchors.fill: sectionColumn
-            sourceComponent: QuadrinhoSidebarPanels {
-                column: sectionColumn
-            }
-        }
-
-        ReorderableColumn {
-            id: sectionColumn
+        Flickable {
+            id: sectionFlick
             anchors.fill: parent
             anchors.margins: sidebarPadding
             anchors.topMargin: SekaiTheme.active ? 18 : QuadrinhoTheme.active ? 16 : sidebarPadding
             anchors.bottomMargin: SekaiTheme.active ? 18 + SekaiTheme.shadowOffset : QuadrinhoTheme.active ? 16 : sidebarPadding
             anchors.leftMargin: SekaiTheme.active || QuadrinhoTheme.active ? 16 : sidebarPadding
             anchors.rightMargin: SekaiTheme.active || QuadrinhoTheme.active ? 16 : sidebarPadding
-            itemSpacing: StyleTheme.surface.gap ?? sidebarPadding
-            order: root.sectionOrder
-            editMode: root.editMode && root.editTab === "layout"
-            fillKey: "notifications"
-            fillMinHeight: 0
-            fillHideBelow: 60
-            onReordered: newOrder => Config.options.sidebar.sectionOrder = newOrder
-            componentForKey: key => root.sectionComponents[key] ?? null
-            isKeyActive: key => root.sectionActive(key)
+            contentWidth: width
+            contentHeight: sectionColumn.height
+            interactive: false
+            clip: contentHeight > height
+            boundsBehavior: Flickable.StopAtBounds
+
+            WheelHandler {
+                onWheel: event => {
+                    const max = Math.max(0, sectionFlick.contentHeight - sectionFlick.height);
+                    sectionFlick.contentY = Math.max(0, Math.min(max, sectionFlick.contentY - event.angleDelta.y / 2));
+                }
+            }
+
+            Loader {
+                active: QuadrinhoTheme.active
+                anchors.fill: sectionColumn
+                sourceComponent: QuadrinhoSidebarPanels {
+                    column: sectionColumn
+                }
+            }
+
+            ReorderableColumn {
+                id: sectionColumn
+                width: sectionFlick.width
+                height: Math.max(sectionFlick.height, sectionColumn.naturalTotal)
+                itemSpacing: StyleTheme.surface.gap ?? sidebarPadding
+                order: root.sectionOrder
+                editMode: root.editMode && root.editTab === "layout"
+                fillKey: "notifications"
+                fillMinHeight: 0
+                fillHideBelow: 60
+                onReordered: newOrder => Config.options.sidebar.sectionOrder = newOrder
+                componentForKey: key => root.sectionComponents[key] ?? null
+                isKeyActive: key => root.sectionActive(key)
+            }
         }
     }
 

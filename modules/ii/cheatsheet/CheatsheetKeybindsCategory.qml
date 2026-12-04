@@ -17,6 +17,7 @@ Column {
     property int maxBindWidth: 0
     property real columnSpacing: 40
     property real titleSpacing: 7
+    property real maxWidth: 0
 
     // Excellent symbol explaination and source :
     // http://xahlee.info/comp/unicode_computing_symbols.html
@@ -216,6 +217,10 @@ Column {
                     id: commentText
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
+                    width: root.maxWidth > 0 ? Math.min(implicitWidth, Math.max(60, root.maxWidth - root.maxBindWidth - 16 - root.columnSpacing)) : implicitWidth
+                    wrapMode: Text.WordWrap
+                    maximumLineCount: 2
+                    elide: Text.ElideRight
                     font.pixelSize: Config.options.cheatsheet.fontSize.comment || Appearance.font.pixelSize.smaller
                     text: root.transformDescription(bindLine.keyData, bindLine.categoryName)
                 }

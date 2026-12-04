@@ -20,6 +20,8 @@ ListView {
     orientation: ListView.Horizontal
     clip: true
     spacing: 2
+    onContentWidthChanged: positionViewAtEnd()
+    onWidthChanged: positionViewAtEnd()
 
     readonly property var parts: Platform.isWindows ? breadcrumbDirectory.split("/").filter((part, i) => i === 0 || part !== "") : breadcrumbDirectory.split("/")
     model: parts

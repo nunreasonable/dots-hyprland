@@ -157,7 +157,7 @@ Scope {
                 id: card
                 anchors.centerIn: parent
                 width: Math.min((win.screen?.width ?? 1280) - 160, 760)
-                height: Math.min((win.screen?.height ?? 900) - 160, 680)
+                height: Math.min((win.screen?.height ?? 900) - 96, 760)
                 radius: StyleTheme.surface.radiusOuter ?? Appearance.rounding.windowRounding
                 color: Appearance.colors.colLayer0
                 border.width: 1
@@ -244,6 +244,7 @@ Scope {
                             anchors.fill: parent
                             baseWidth: 640
                             forceWidth: true
+                            bottomContentPadding: 20
 
                             ContentSection {
                                 icon: "monitoring"

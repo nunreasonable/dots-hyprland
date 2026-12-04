@@ -42,6 +42,7 @@ Item {
                         delegate: CheatsheetKeybindsCategory {
                             required property var modelData
                             categoryName: modelData
+                            maxWidth: Math.max(240, (flickable.width - flow.spacing * 2) / 3)
                         }
                     }
                 }
