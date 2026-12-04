@@ -53,5 +53,21 @@ StyleValues {
     palette.accent: root.termAccent
     palette.onAccent: root.termBg
     palette.text: root.termFg
-    palette.scheme: WindowsTerminalTheme.generatedTermColors
+    readonly property var wallpaperTerm: {
+        const c = Appearance.m3colors;
+        const colors = [c.m3error, c.m3success, c.m3tertiary, c.m3secondary, c.m3tertiary, c.m3primary];
+        const term = {
+            "term0": c.m3background,
+            "term7": c.m3onBackground,
+            "term8": c.m3outline,
+            "term15": c.m3onSurface
+        };
+        colors.forEach((color, i) => {
+            term[`term${i + 1}`] = color;
+            term[`term${i + 9}`] = color;
+        });
+        return term;
+    }
+
+    palette.scheme: Object.keys(WindowsTerminalTheme.generatedTermColors ?? {}).length > 0 ? WindowsTerminalTheme.generatedTermColors : root.wallpaperTerm
 }
