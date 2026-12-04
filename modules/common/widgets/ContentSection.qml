@@ -22,6 +22,7 @@ ColumnLayout {
         StyledText {
             text: root.title
             font.pixelSize: Appearance.font.pixelSize.larger
+            font.family: Appearance.font.family.title
             font.weight: Font.Medium
             color: Appearance.colors.colOnSecondaryContainer
         }
