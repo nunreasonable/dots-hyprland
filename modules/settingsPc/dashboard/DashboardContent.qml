@@ -79,8 +79,13 @@ Item {
         settingsLoader.item.openClassic(target);
     }
 
+    function typingInField() {
+        const item = root.Window.activeFocusItem;
+        return !!item && item !== searchInput && "cursorPosition" in item && "selectByMouse" in item;
+    }
+
     Keys.onPressed: event => {
-        if (editingText) {
+        if (editingText || typingInField()) {
             event.accepted = true;
             return;
         }
