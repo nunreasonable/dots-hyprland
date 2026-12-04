@@ -1092,10 +1092,7 @@ ContentPage {
                 Layout.fillWidth: true
                 textRole: "displayName"
                 model: page.forceMonitorOptions
-                currentIndex: {
-                    const index = model.findIndex(item => item.value === Config.options.notifications.forceMonitor.name);
-                    return index !== -1 ? index : 0;
-                }
+                currentIndex: model.findIndex(item => item.value === Config.options.notifications.forceMonitor.name)
                 onActivated: index => {
                     Config.options.notifications.forceMonitor.name = model[index].value;
                 }
