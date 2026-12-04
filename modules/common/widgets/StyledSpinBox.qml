@@ -38,7 +38,7 @@ SpinBox {
                 const parsed = parseFloat(text);
                 if (!isNaN(parsed))
                     root.value = parsed;
-                text = root.value;
+                text = Qt.binding(() => String(root.value));
             }
         }
     }
