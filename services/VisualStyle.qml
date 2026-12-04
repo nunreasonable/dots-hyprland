@@ -131,13 +131,11 @@ Singleton {
 
     readonly property var managedKeys: ["bar.utilButtons.showColorPicker", "bar.utilButtons.showDarkModeToggle", "bar.utilButtons.showKeyboardToggle", "bar.utilButtons.showWallpaperToggle", "bar.workspaces.alwaysShowNumbers", "bar.workspaces.showAppIcons", "bar.resources.alwaysShowSwap", "bar.resources.showValue", "sidebar.quickSliders.enable", "sidebar.banner", "sidebar.sectionOrder"]
 
-    function rememberedKeys() {
+    function rememberedKeys(style) {
         const keys = [...root.managedKeys];
-        for (const entry of StyleTheme.all) {
-            for (const key in entry.preset) {
-                if (!keys.includes(key))
-                    keys.push(key);
-            }
+        for (const key in root.entry(style).preset) {
+            if (!keys.includes(key))
+                keys.push(key);
         }
         return keys;
     }
@@ -160,7 +158,7 @@ Singleton {
     function rememberChoices(style) {
         const kept = root.readKept();
         const values = {};
-        for (const key of root.rememberedKeys()) {
+        for (const key of root.rememberedKeys(style)) {
             const value = root.nestedValue(key);
             if (value !== undefined)
                 values[key] = value;
@@ -173,17 +171,31 @@ Singleton {
         const values = root.readKept()[style];
         if (!values)
             return;
-        for (const key in values)
-            Config.setNestedValue(key, values[key]);
+        for (const key of root.rememberedKeys(style)) {
+            if (key in values)
+                Config.setNestedValue(key, values[key]);
+        }
     }
 
     function applyTweaks(entry, from) {
+        const kept = root.readKept();
+        const base = kept.__base ?? {};
         for (const key in from.preset) {
-            if (!(key in entry.preset))
-                Config.setNestedValue(key, from.preset[key][1]);
+            if (!(key in entry.preset)) {
+                Config.setNestedValue(key, key in base ? base[key] : from.preset[key][1]);
+                delete base[key];
+            }
         }
-        for (const key in entry.preset)
+        for (const key in entry.preset) {
+            if (!(key in base))
+                base[key] = root.nestedValue(key);
             Config.setNestedValue(key, entry.preset[key][0]);
+        }
+        if (Object.keys(base).length > 0)
+            kept.__base = base;
+        else
+            delete kept.__base;
+        Config.options.appearance.visualStyleKept = JSON.stringify(kept);
     }
 
     function applyPreset(style) {
