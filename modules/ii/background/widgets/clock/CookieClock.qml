@@ -69,7 +69,8 @@ Item {
 
     FileView {
         id: categoryFileView
-        path: Config.ready ? Directories.generatedWallpaperCategoryPath : ""
+        path: Config.ready && Config.options.background.widgets.clock.cookie.aiStyling ? Directories.generatedWallpaperCategoryPath : ""
+        printErrors: false
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {
