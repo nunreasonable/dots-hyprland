@@ -481,7 +481,14 @@ Item {
                                                     color: Appearance.colors.colOnSecondaryContainer
                                                     selectionColor: Appearance.colors.colPrimary
                                                     text: fieldBox.modelData.id === "name" ? Config.options.profile.displayName : Config.options.profile.avatarPath
-                                                    onTextEdited: saveTimer.restart()
+                                                    onTextEdited: {
+                                                        if (fieldBox.modelData.id === "name")
+                                                            saveTimer.restart();
+                                                    }
+                                                    onEditingFinished: {
+                                                        if (fieldBox.modelData.id === "folder" && fieldInput.text !== Config.options.profile.avatarPath)
+                                                            Config.options.profile.avatarPath = root.expandPath(fieldInput.text);
+                                                    }
                                                     Keys.onEscapePressed: {
                                                         focus = false;
                                                         root.pager.forceActiveFocus();
@@ -490,14 +497,7 @@ Item {
                                                     Timer {
                                                         id: saveTimer
                                                         interval: 800
-                                                        onTriggered: {
-                                                            if (fieldBox.modelData.id === "name") {
-                                                                Config.options.profile.displayName = fieldInput.text;
-                                                            } else {
-                                                                const expanded = root.expandPath(fieldInput.text);
-                                                                Config.options.profile.avatarPath = expanded;
-                                                            }
-                                                        }
+                                                        onTriggered: Config.options.profile.displayName = fieldInput.text
                                                     }
 
                                                     StyledText {
