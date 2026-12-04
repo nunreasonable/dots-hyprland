@@ -89,7 +89,10 @@ Item {
                 id: tabBar
                 Layout.alignment: Qt.AlignHCenter
                 tabButtonList: root.tabButtonList
-                currentIndex: swipeView.currentIndex
+
+                Synchronizer on currentIndex {
+                    property alias source: swipeView.currentIndex
+                }
             }
         }
 
@@ -105,7 +108,6 @@ Item {
                 id: swipeView
                 anchors.fill: parent
                 spacing: 10
-                currentIndex: tabBar.currentIndex
 
                 clip: true
                 layer.enabled: !Platform.isWindows

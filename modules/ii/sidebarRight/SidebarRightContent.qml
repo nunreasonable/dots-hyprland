@@ -8,6 +8,7 @@ import Qt5Compat.GraphicalEffects
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Qt.labs.synchronizer
 import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Hyprland
@@ -47,7 +48,8 @@ Item {
         root.riseLikeAPhone();
     }
     property bool editMode: false
-    property string editTab: Config.options.sidebar.quickToggles.style === "android" ? "toggles" : "layout"
+    property int editTabIndex: 0
+    readonly property string editTab: root.editTabs[root.editTabIndex]?.id ?? "layout"
     readonly property var editTabs: Config.options.sidebar.quickToggles.style === "android"
         ? [
             { id: "toggles", name: Translation.tr("Toggles"), icon: "toggle_on" },
@@ -554,8 +556,10 @@ Item {
         ToolbarTabBar {
             id: editTabBar
             tabButtonList: root.editTabs
-            currentIndex: Math.max(0, root.editTabs.findIndex(tab => tab.id === root.editTab))
-            onCurrentIndexChanged: root.editTab = root.editTabs[Math.max(0, currentIndex)]?.id ?? "layout"
+
+            Synchronizer on currentIndex {
+                property alias source: root.editTabIndex
+            }
         }
 
         IconToolbarButton {
