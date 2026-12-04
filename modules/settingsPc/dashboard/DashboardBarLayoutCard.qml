@@ -189,6 +189,11 @@ DashboardCard {
         updateHover();
     }
 
+    function cancelDrag() {
+        drag = null;
+        hoverLane = "";
+    }
+
     function finishDrag() {
         const info = drag;
         const target = hoverLane;
@@ -297,7 +302,7 @@ DashboardCard {
                 if (pressed && card.drag) card.moveDrag(chip.mapToItem(card, mouse.x, mouse.y));
             }
             onReleased: card.finishDrag()
-            onCanceled: card.finishDrag()
+            onCanceled: card.cancelDrag()
         }
     }
 
