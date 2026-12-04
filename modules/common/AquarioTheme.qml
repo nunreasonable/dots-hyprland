@@ -44,8 +44,20 @@ Singleton {
     readonly property color waterSoft: root.hue(root.dark ? "#1b4a60" : "#cdeff7")
     readonly property color jadeTop: root.hue("#6fe3d6")
     readonly property color jadeBottom: root.hue("#25a9c9")
-    readonly property color cellTop: root.hue("#2fb0c6")
-    readonly property color cellBottom: root.hue("#167aa3")
+    readonly property color cellTop: root.hue("#1c5c6e")
+    readonly property color cellBottom: root.hue("#174f5e")
+    function luminance(c) {
+        const f = v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+    }
+
+    readonly property color onCell: {
+        const t = root.luminance(root.cellTop);
+        const b = root.luminance(root.cellBottom);
+        const white = 1.05 / (Math.max(t, b) + 0.05);
+        const dark = (Math.min(t, b) + 0.05) / (root.luminance(Qt.color("#0d3243")) + 0.05);
+        return white >= dark ? "#ffffff" : "#0d3243";
+    }
     readonly property color alarmTop: "#ffb4a6"
     readonly property color alarmBottom: "#d9473a"
     readonly property color onWater: "#ffffff"

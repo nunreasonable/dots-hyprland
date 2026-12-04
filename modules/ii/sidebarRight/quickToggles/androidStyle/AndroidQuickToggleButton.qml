@@ -80,9 +80,10 @@ GroupButton {
     colBackgroundToggledActive: SekaiTheme.active ? "transparent" : (altAction && expandedSize) ? Appearance.colors.colLayer2Active : Appearance.colors.colPrimaryActive
     buttonRadius: QuadrinhoTheme.active ? 0 : toggled ? Appearance.rounding.large : height / 2
     buttonRadiusPressed: QuadrinhoTheme.active ? 0 : Appearance.rounding.normal
-    property color colText: SekaiTheme.active ? ColorUtils.transparentize(sekaiAccent ? SekaiTheme.textOnAccent : SekaiTheme.text, enabled ? 0 : 0.6)
+    readonly property bool aquarioWater: StyleTheme.key === "aquario" && toggled && !(altAction && expandedSize) && enabled
+    property color colText: StyleTheme.key === "aquario" ? (aquarioWater ? AquarioTheme.onCell : ColorUtils.transparentize(AquarioTheme.text, enabled ? 0 : 0.6)) : SekaiTheme.active ? ColorUtils.transparentize(sekaiAccent ? SekaiTheme.textOnAccent : SekaiTheme.text, enabled ? 0 : 0.6)
         : (toggled && !(altAction && expandedSize) && enabled) ? Appearance.colors.colOnPrimary : ColorUtils.transparentize(Appearance.colors.colOnLayer2, enabled ? 0 : 0.7)
-    property color colIcon: SekaiTheme.active ? ((root.toggled) ? SekaiTheme.textOnAccent : SekaiTheme.text)
+    property color colIcon: StyleTheme.key === "aquario" ? colText : SekaiTheme.active ? ((root.toggled) ? SekaiTheme.textOnAccent : SekaiTheme.text)
         : expandedSize ? ((root.toggled) ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer3) : colText
 
     SekaiBlock {
