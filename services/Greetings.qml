@@ -85,7 +85,7 @@ Singleton {
             hash = (hash * 31 + key.charCodeAt(i)) | 0;
         const line = pool[Math.abs(hash) % pool.length];
         return {
-            "title": Translation.tr(line[0]).replace("%1", name),
+            "title": Translation.tr(line[0]).replace("%1", () => name),
             "subtitle": Translation.tr(line[1])
         };
     }

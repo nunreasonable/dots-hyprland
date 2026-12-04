@@ -4,6 +4,7 @@ import qs
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.modules.common.functions
 import qs.modules.ii.background.widgets
 
 AbstractBackgroundWidget {
@@ -14,7 +15,7 @@ AbstractBackgroundWidget {
     implicitHeight: card.implicitHeight
 
     readonly property string displayName: Config.options.background.widgets.greeting.name !== "" ? Config.options.background.widgets.greeting.name : SystemInfo.username
-    readonly property string nameSpan: "<font color=\"" + Appearance.colors.colPrimary.toString() + "\">" + root.displayName + "</font>"
+    readonly property string nameSpan: "<font color=\"" + Appearance.colors.colPrimary.toString() + "\">" + StringUtils.escapeHtml(root.displayName) + "</font>"
 
     readonly property var greeting: Greetings.pick(root.nameSpan, DateTime.clock.date, "widget")
     readonly property string greetingLine: root.greeting.title
