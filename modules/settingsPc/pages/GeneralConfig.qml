@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs
 import QtQuick.Layouts
 import qs.services
 import qs.modules.common
@@ -733,7 +734,10 @@ ContentPage {
                     materialIcon: "waving_hand"
                     mainText: Translation.tr("Show it now")
                     onClicked: {
-                        Quickshell.execDetached(["qs", "-p", Quickshell.shellPath(""), "ipc", "call", "welcomeScreen", "open"]);
+                        if (Platform.isWindows)
+                            GlobalStates.welcomeScreenOpen = true;
+                        else
+                            Quickshell.execDetached(["qs", "-p", Quickshell.shellPath(""), "ipc", "call", "welcomeScreen", "open"]);
                     }
                 }
             }
