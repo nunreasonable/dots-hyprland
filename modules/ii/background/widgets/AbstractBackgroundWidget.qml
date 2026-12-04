@@ -6,6 +6,7 @@ import qs
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets.widgetCanvas
+import qs.services
 
 AbstractWidget {
     id: root
@@ -20,8 +21,19 @@ AbstractWidget {
     property bool visibleWhenLocked: Config.options.lock.showWidgets
     property var configEntry: Config.options.background.widgets[configEntryName]
     property string placementStrategy: configEntry.placementStrategy
-    property real targetX: Math.max(0, Math.min(configEntry.x, scaledScreenWidth - width))
-    property real targetY : Math.max(0, Math.min(configEntry.y, scaledScreenHeight - height))
+    readonly property string screenName: root.QsWindow.window?.screen?.name ?? ""
+    readonly property real reservedLeft: BarLayouts.reservedEdge(root.screenName, "left")
+    readonly property real reservedTop: BarLayouts.reservedEdge(root.screenName, "top")
+    readonly property real reservedRight: BarLayouts.reservedEdge(root.screenName, "right")
+    readonly property real reservedBottom: BarLayouts.reservedEdge(root.screenName, "bottom")
+    function clampX(x) {
+        return Math.max(root.reservedLeft, Math.min(x, root.scaledScreenWidth - root.reservedRight - root.width));
+    }
+    function clampY(y) {
+        return Math.max(root.reservedTop, Math.min(y, root.scaledScreenHeight - root.reservedBottom - root.height));
+    }
+    property real targetX: clampX(configEntry.x)
+    property real targetY: clampY(configEntry.y)
     property real targetZ: configEntry.z ?? 0
     x: targetX
     y: targetY
@@ -52,8 +64,8 @@ AbstractWidget {
         configEntry.x = root.x;
         configEntry.y = root.y;
         configEntry.z = root.z;
-        root.targetX = Qt.binding(() => Math.max(0, Math.min(configEntry.x, scaledScreenWidth - width)));
-        root.targetY = Qt.binding(() => Math.max(0, Math.min(configEntry.y, scaledScreenHeight - height)));
+        root.targetX = Qt.binding(() => root.clampX(configEntry.x));
+        root.targetY = Qt.binding(() => root.clampY(configEntry.y));
         root.targetZ = Qt.binding(() => configEntry.z ?? 0);
         root.restoreXYBinding();
     }
@@ -196,8 +208,8 @@ AbstractWidget {
             x = spot.x;
             y = spot.y;
         }
-        root.targetX = x;
-        root.targetY = y;
+        root.targetX = Qt.binding(() => root.clampX(x));
+        root.targetY = Qt.binding(() => root.clampY(y));
     }
 
     Process {

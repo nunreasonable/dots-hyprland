@@ -252,7 +252,7 @@ Scope { // Scope
                         })
 
                         implicitWidth: Math.min(Math.max.apply(null, contentChildren.map(child => child.implicitWidth || 0)), (cheatsheetRoot.screen?.width ?? 100000) - (Appearance.sizes.elevationMargin + cheatsheetBackground.padding) * 2 - 32)
-                        implicitHeight: Math.min(Math.max.apply(null, contentChildren.map(child => child.implicitHeight || 0)), (cheatsheetRoot.screen?.height ?? 100000) - (Appearance.sizes.elevationMargin + cheatsheetBackground.padding) * 2 - 140)
+                        implicitHeight: Math.min(Math.max.apply(null, contentChildren.map(child => child.implicitHeight || 0)), (cheatsheetRoot.screen?.height ?? 100000) - BarLayouts.nativeTaskbarZone - (Appearance.sizes.elevationMargin + cheatsheetBackground.padding) * 2 - 140)
 
                         clip: true
                         layer.enabled: !Platform.isWindows

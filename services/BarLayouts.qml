@@ -87,6 +87,28 @@ Singleton {
         return !list || list.length === 0 || list.includes(screenName);
     }
 
+    readonly property real nativeTaskbarZone: (Platform.isWindows && Config.options.windowsPort.nativeTaskbar)
+        ? (parseInt(SystemInfo.windowsBuild) >= 22000 ? 48 : 40) : 0
+
+    function onList(list, screenName) {
+        return !list || list.length === 0 || list.includes(screenName);
+    }
+
+    function reservedEdge(screenName, side) {
+        let zone = 0;
+        if (side === root.barEdge && GlobalStates.barOpen && root.nativeTaskbarZone === 0
+                && root.onList(Config.options.bar.screenList, screenName))
+            zone = root.barZone;
+        else if (root.frameVisibleFor(side))
+            zone = Config.options.bar.frameThickness;
+        if (Config.options.dock.enable && DockStyle.position === side
+                && root.onList(Config.options.dock.screenList, screenName))
+            zone += DockStyle.zone;
+        if (side === "bottom")
+            zone += root.nativeTaskbarZone;
+        return zone;
+    }
+
     function frameVisibleFor(side) {
         if (!Config.options.bar.showFrame)
             return false;

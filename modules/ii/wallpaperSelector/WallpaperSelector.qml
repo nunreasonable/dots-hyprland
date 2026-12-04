@@ -65,7 +65,7 @@ Scope {
                 item: content
             }
 
-            implicitHeight: Math.min(Appearance.sizes.wallpaperSelectorHeight, (panelWindow.screen?.height ?? Appearance.sizes.wallpaperSelectorHeight) - panelWindow.margins.top - Appearance.sizes.hyprlandGapsOut)
+            implicitHeight: Math.min(Appearance.sizes.wallpaperSelectorHeight, (panelWindow.screen?.height ?? Appearance.sizes.wallpaperSelectorHeight) - panelWindow.margins.top - Appearance.sizes.hyprlandGapsOut - BarLayouts.nativeTaskbarZone)
             implicitWidth: Math.min(Appearance.sizes.wallpaperSelectorWidth, (panelWindow.screen?.width ?? Appearance.sizes.wallpaperSelectorWidth) - 2 * Appearance.sizes.hyprlandGapsOut)
 
             Component.onCompleted: {
