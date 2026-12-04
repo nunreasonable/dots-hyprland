@@ -80,6 +80,31 @@ StyleValues {
     widgets.accentContent: root.darkPaper ? root.paper : root.overprint
     widgets.accentText: root.darkPaper ? root.inkA : "#00737A"
     widgets.iconShape: "circle"
+
+    panels.styled: true
+    panels.text: root.text
+    panels.textWeak: root.darkPaper ? root.tint(root.inkA, 0.85) : ColorUtils.mix(root.overprint, root.inkA, 0.65)
+    panels.card: root.paper
+    panels.cardRadius: 12
+    panels.cardBorderWidth: 2
+    panels.cardBorderColor: root.inkA
+    panels.cardDecor: "register"
+    panels.control: root.paper
+    panels.controlText: root.text
+    panels.controlBorderWidth: 2
+    panels.controlBorderColor: root.inkA
+    panels.selected: root.inkB
+    panels.selectedText: root.darkPaper ? root.paper : root.overprint
+    panels.selectedKind: "fill"
+    panels.accent: root.inkB
+    panels.accentText: root.darkPaper ? root.paper : root.overprint
+    panels.heading: "dashed"
+    panels.headingColor: root.text
+    panels.rule: root.inkA
+    panels.switchKind: "pill"
+    panels.track: root.paper
+    panels.thumb: root.inkA
+    panels.field: root.paper
     palette.scheme: root.darkPaper ? ({
             "m3background": root.paper,
             "m3onBackground": root.text,

@@ -12,12 +12,14 @@ RippleButton {
     property real size: 120
 
     buttonRadius: (button.focus || button.down) ? size / 2 : Appearance.rounding.verylarge
+    styleSelection: true
+    toggled: PanelTheme.styled && (button.focus || button.down || button.keyboardDown)
     colBackground: button.keyboardDown ? Appearance.colors.colSecondaryContainerActive : 
         button.focus ? Appearance.colors.colPrimary : 
         Appearance.colors.colSecondaryContainer
     colBackgroundHover: Appearance.colors.colPrimary
     colRipple: Appearance.colors.colPrimaryActive
-    property color colText: (button.down || button.keyboardDown || button.focus || button.hovered) ?
+    property color colText: button.styleActive ? (button.toggled ? PanelTheme.selectedText : PanelTheme.controlText) : (button.down || button.keyboardDown || button.focus || button.hovered) ?
         Appearance.m3colors.m3onPrimary : Appearance.colors.colOnLayer0
 
     Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter

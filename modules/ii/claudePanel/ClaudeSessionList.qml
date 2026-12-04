@@ -8,7 +8,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 
-Rectangle {
+StyleCard {
     id: root
 
     property string selectedId: ""
@@ -16,8 +16,8 @@ Rectangle {
     signal sessionSelected(string sessionId)
     signal startRequested(string folder)
 
-    color: Appearance.colors.colLayer1
-    radius: Appearance.rounding.normal
+    stockColor: Appearance.colors.colLayer1
+    stockRadius: Appearance.rounding.normal
 
     ColumnLayout {
         anchors.fill: parent

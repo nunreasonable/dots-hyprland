@@ -22,11 +22,11 @@ TabBar {
             id: activeIndicator
             z: 9999
             anchors.bottom: parent.bottom
-            topLeftRadius: height
-            topRightRadius: height
+            topLeftRadius: PanelTheme.controlRadius(height)
+            topRightRadius: PanelTheme.controlRadius(height)
             bottomLeftRadius: 0
             bottomRightRadius: 0
-            color: Appearance.colors.colPrimary
+            color: PanelTheme.accent
             // Animation
             property real baseWidth: root.width / root.count
             AnimatedTabIndexPair {
@@ -47,7 +47,7 @@ TabBar {
                 left: parent.left
                 right: parent.right
             }
-            color: Appearance.colors.colOutlineVariant
+            color: PanelTheme.rule
         }
     }
 }

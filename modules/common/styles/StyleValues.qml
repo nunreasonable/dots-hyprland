@@ -83,6 +83,37 @@ QtObject {
         property bool lcd: false
     }
 
+    component PanelTokens: QtObject {
+        property bool styled: false
+        property var text
+        property var textWeak
+        property var card
+        property var cardRadius
+        property int cardBorderWidth: 0
+        property var cardBorderColor
+        property string cardDecor: ""
+        property var control
+        property var controlText
+        property var controlRadius
+        property int controlBorderWidth: 0
+        property var controlBorderColor
+        property string controlDecor: ""
+        property var selected
+        property var selectedText
+        property string selectedKind: ""
+        property var accent
+        property var accentText
+        property string heading: ""
+        property string headingCase: ""
+        property var headingColor
+        property var rule
+        property string switchKind: ""
+        property var track
+        property var thumb
+        property string fieldKind: ""
+        property var field
+    }
+
     property SurfaceTokens surface: SurfaceTokens {}
     property ElevationTokens elevation: ElevationTokens {}
     property TypeTokens type: TypeTokens {}
@@ -90,4 +121,5 @@ QtObject {
     property TextureTokens texture: TextureTokens {}
     property PaletteTokens palette: PaletteTokens {}
     property WidgetTokens widgets: WidgetTokens {}
+    property PanelTokens panels: PanelTokens {}
 }

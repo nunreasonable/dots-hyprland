@@ -6,7 +6,7 @@ import qs.modules.common.widgets
 import QtQuick
 import QtQuick.Layouts
 
-Rectangle {
+StyleCard {
     id: root
 
     required property var disk
@@ -17,10 +17,10 @@ Rectangle {
 
     Layout.fillWidth: true
     implicitHeight: mainColumn.implicitHeight + mainColumn.anchors.margins * 2
-    radius: Appearance.rounding.normal
-    color: Appearance.colors.colLayer1
-    border.width: 1
-    border.color: Appearance.colors.colLayer0Border
+    stockRadius: Appearance.rounding.normal
+    stockColor: Appearance.colors.colLayer1
+    stockBorderWidth: 1
+    stockBorderColor: Appearance.colors.colLayer0Border
 
     ColumnLayout {
         id: mainColumn

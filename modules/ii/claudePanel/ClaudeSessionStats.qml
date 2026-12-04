@@ -18,7 +18,7 @@ ColumnLayout {
 
     spacing: 12
 
-    component Card: Rectangle {
+    component Card: StyleCard {
         id: card
         property string icon: ""
         property string title: ""
@@ -26,8 +26,8 @@ ColumnLayout {
         default property alias content: cardColumn.data
         Layout.fillWidth: true
         implicitHeight: cardColumn.implicitHeight + 28
-        radius: Appearance.rounding.normal
-        color: Appearance.colors.colLayer1
+        stockRadius: Appearance.rounding.normal
+        stockColor: Appearance.colors.colLayer1
 
         ColumnLayout {
             id: cardColumn

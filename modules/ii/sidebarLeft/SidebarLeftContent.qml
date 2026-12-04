@@ -96,13 +96,14 @@ Item {
             }
         }
 
-        Rectangle {
+        StyleCard {
             Layout.fillWidth: true
             Layout.fillHeight: true
             implicitWidth: swipeView.implicitWidth
             implicitHeight: swipeView.implicitHeight
-            radius: Appearance.rounding.normal
-            color: Appearance.colors.colLayer1
+            stockRadius: Appearance.rounding.normal
+            stockColor: Appearance.colors.colLayer1
+            decorKind: ""
 
             SwipeView { // Content pages
                 id: swipeView

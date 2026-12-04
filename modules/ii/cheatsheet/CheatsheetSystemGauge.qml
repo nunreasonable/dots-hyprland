@@ -11,7 +11,7 @@ Item {
     property string caption: ""
     property int ringSize: 104
     property int lineWidth: 6
-    property color ringColor: Appearance.colors.colPrimary
+    property color ringColor: PanelTheme.accent
 
     implicitWidth: root.ringSize + 12
     implicitHeight: gaugeColumn.implicitHeight

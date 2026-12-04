@@ -14,6 +14,7 @@ TabButton {
     property string buttonText
     property bool expanded: false
     property bool showToggledHighlight: true
+    readonly property bool styleSelected: PanelTheme.styled && root.toggled
     readonly property real visualWidth: root.expanded ? root.baseSize + 20 + itemText.implicitWidth : root.baseSize
 
     property real baseSize: 56
@@ -49,12 +50,19 @@ TabButton {
             anchors.left: itemIconBackground.left
             anchors.bottom: itemIconBackground.bottom
             implicitWidth: root.visualWidth
-            radius: Appearance.rounding.full
-            color: toggled ? 
+            radius: PanelTheme.controlRadius(Appearance.rounding.full)
+            color: root.styleSelected && root.showToggledHighlight ? (railDecor.fills ? "transparent" : PanelTheme.selected) : toggled ? 
                 root.showToggledHighlight ?
                     (root.down ? Appearance.colors.colSecondaryContainerActive : root.hovered ? Appearance.colors.colSecondaryContainerHover : Appearance.colors.colSecondaryContainer)
                     : ColorUtils.transparentize(Appearance.colors.colSecondaryContainer) :
                 (root.down ? Appearance.colors.colLayer1Active : root.hovered ? Appearance.colors.colLayer1Hover : ColorUtils.transparentize(Appearance.colors.colLayer1Hover, 1))
+
+            StyleDecor {
+                id: railDecor
+                kind: root.styleSelected && root.showToggledHighlight ? PanelTheme.selectedDecor : ""
+                radius: itemBackground.radius
+                pressed: true
+            }
 
             states: State {
                 name: "expanded"
@@ -110,7 +118,7 @@ TabButton {
                 fill: toggled ? 1 : 0
                 font.weight: (toggled || root.hovered) ? Font.DemiBold : Font.Normal
                 text: buttonIcon
-                color: toggled ? Appearance.m3colors.m3onSecondaryContainer : Appearance.colors.colOnLayer1
+                color: root.styleSelected ? PanelTheme.selectedText : toggled ? Appearance.m3colors.m3onSecondaryContainer : Appearance.colors.colOnLayer1
 
                 Behavior on color {
                     ColorAnimation {
@@ -151,7 +159,7 @@ TabButton {
             }
             text: buttonText
             font.pixelSize: 14
-            color: Appearance.colors.colOnLayer1
+            color: root.styleSelected && root.expanded ? PanelTheme.selectedText : Appearance.colors.colOnLayer1
         }
     }
 

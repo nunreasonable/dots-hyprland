@@ -32,7 +32,7 @@ Item {
     }
 
     function ringColor(value) {
-        return value >= 90 ? Appearance.colors.colError : Appearance.colors.colPrimary;
+        return value >= 90 ? Appearance.colors.colError : PanelTheme.accent;
     }
 
     function durationText(ms) {

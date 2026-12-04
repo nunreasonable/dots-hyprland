@@ -25,7 +25,8 @@ ContentPage {
     component SmallLightDarkPreferenceButton: RippleButton {
         id: smallLightDarkPreferenceButton
         required property bool dark
-        property color colText: toggled ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer2
+        property color colText: styleSelected ? PanelTheme.selectedText : toggled ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer2
+        styleSelection: true
         padding: 5
         Layout.fillWidth: true
         toggled: Appearance.m3colors.darkmode === dark

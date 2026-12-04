@@ -20,6 +20,8 @@ Button {
     property var altAction // When right clicking
     property var middleClickAction // When middle clicking
     property bool bounce: true
+    property bool panelStyle: false
+    readonly property bool styleActive: PanelTheme.styled && root.panelStyle
     property real baseWidth: contentItem.implicitWidth + horizontalPadding * 2
     property real baseHeight: contentItem.implicitHeight + verticalPadding * 2
     property bool enableImplicitWidthAnimation: true
@@ -140,13 +142,13 @@ Button {
     property bool tabbedTo: root.focus && (focusReason === Qt.TabFocusReason || focusReason === Qt.BacktabFocusReason)
     background: Rectangle {
         id: buttonBackground
-        topLeftRadius: root.leftRadius
-        topRightRadius: root.rightRadius
-        bottomLeftRadius: root.leftRadius
-        bottomRightRadius: root.rightRadius
+        topLeftRadius: root.styleActive ? PanelTheme.controlRadius(root.leftRadius) : root.leftRadius
+        topRightRadius: root.styleActive ? PanelTheme.controlRadius(root.rightRadius) : root.rightRadius
+        bottomLeftRadius: root.styleActive ? PanelTheme.controlRadius(root.leftRadius) : root.leftRadius
+        bottomRightRadius: root.styleActive ? PanelTheme.controlRadius(root.rightRadius) : root.rightRadius
         implicitHeight: 50
 
-        color: root.color
+        color: !root.styleActive ? root.color : groupDecor.fills ? "transparent" : root.toggled ? PanelTheme.selected : root.hovered ? ColorUtils.mix(PanelTheme.control(root.colBackground), PanelTheme.controlText, 0.9) : PanelTheme.control(root.colBackground)
         Behavior on color {
             ColorAnimation {
                 duration: Appearance.animation.elementMoveFast.duration
@@ -155,8 +157,16 @@ Button {
             }
         }
 
-        border.width: root.tabbedTo ? 2 : 0
-        border.color: Appearance.colors.colSecondary
+        border.width: root.tabbedTo ? 2 : root.styleActive ? PanelTheme.controlBorderWidth : 0
+        border.color: root.tabbedTo || !root.styleActive ? Appearance.colors.colSecondary : PanelTheme.controlBorderColor
+
+        StyleDecor {
+            id: groupDecor
+            kind: !root.styleActive ? "" : root.toggled ? PanelTheme.selectedDecor : PanelTheme.controlDecor
+            radius: Math.min(buttonBackground.topLeftRadius, buttonBackground.topRightRadius)
+            borderWidth: buttonBackground.border.width
+            pressed: root.down || root.toggled
+        }
     }
 
     contentItem: StyledText {

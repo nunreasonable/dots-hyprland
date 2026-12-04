@@ -15,6 +15,7 @@ RippleButton {
     implicitHeight: 40
     implicitWidth: implicitContentWidth + horizontalPadding * 2
     buttonRadius: height / 2
+    readonly property color styleContent: PanelTheme.styled && root.current ? PanelTheme.selectedText : Appearance.m3colors.m3onBackground
 
     colBackground: ColorUtils.transparentize(Appearance.colors.colSurfaceContainer)
     colBackgroundHover: ColorUtils.transparentize(Appearance.colors.colOnSurface, current ? 1 : 0.95)
@@ -30,11 +31,13 @@ RippleButton {
             anchors.verticalCenter: parent.verticalCenter
             iconSize: 22
             text: root.materialSymbol
+            color: root.styleContent
         }
         StyledText {
             id: label
             anchors.verticalCenter: parent.verticalCenter
             text: root.text
+            color: root.styleContent
         }
     }
 }

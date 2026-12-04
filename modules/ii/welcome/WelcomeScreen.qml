@@ -296,13 +296,13 @@ Scope {
                                     spacing: 10
                                     Repeater {
                                         model: root.components
-                                        Rectangle {
+                                        StyleCard {
                                             id: componentCard
                                             required property var modelData
                                             implicitWidth: 230
                                             implicitHeight: 52
-                                            radius: Appearance.rounding.small
-                                            color: Appearance.colors.colLayer1
+                                            stockRadius: Appearance.rounding.small
+                                            stockColor: Appearance.colors.colLayer1
 
                                             RowLayout {
                                                 anchors {
@@ -314,7 +314,7 @@ Scope {
                                                 MaterialSymbol {
                                                     text: componentCard.modelData.icon
                                                     iconSize: 22
-                                                    color: Appearance.colors.colPrimary
+                                                    color: PanelTheme.icon
                                                 }
                                                 ColumnLayout {
                                                     Layout.fillWidth: true
@@ -395,7 +395,7 @@ Scope {
                                             MaterialSymbol {
                                                 text: modelData.icon
                                                 iconSize: 20
-                                                color: Appearance.colors.colPrimary
+                                                color: PanelTheme.icon
                                             }
                                             StyledText {
                                                 Layout.fillWidth: true

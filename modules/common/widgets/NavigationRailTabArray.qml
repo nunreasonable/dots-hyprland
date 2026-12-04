@@ -20,8 +20,15 @@ Item {
             left: tabBarColumn.left
             topMargin: itemHeight * root.currentIndex + (root.expanded ? 0 : ((itemHeight - baseHighlightHeight) / 2))
         }
-        radius: Appearance.rounding.full
-        color: Appearance.colors.colSecondaryContainer
+        radius: PanelTheme.controlRadius(Appearance.rounding.full)
+        color: PanelTheme.styled ? (railDecor.fills ? "transparent" : PanelTheme.selected) : Appearance.colors.colSecondaryContainer
+
+        StyleDecor {
+            id: railDecor
+            kind: PanelTheme.selectedDecor
+            radius: parent.radius
+            pressed: true
+        }
         implicitHeight: root.expanded ? itemHeight : baseHighlightHeight
         implicitWidth: tabBarColumn?.children[root.currentIndex]?.visualWidth ?? 100
 

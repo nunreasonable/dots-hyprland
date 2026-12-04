@@ -16,6 +16,7 @@ RippleButton {
     implicitHeight: 38;
 
     toggled: (isToday == 1)
+    styleSelection: true
     buttonRadius: Appearance.rounding.small
 
     contentItem: Item {
@@ -25,7 +26,7 @@ RippleButton {
             text: day
             horizontalAlignment: Text.AlignHCenter
             font.weight: bold ? Font.DemiBold : Font.Normal
-            color: (isToday == 1) ? Appearance.m3colors.m3onPrimary :
+            color: button.styleSelected ? PanelTheme.selectedText : (isToday == 1) ? Appearance.m3colors.m3onPrimary :
                 (isToday == 0) ? (StyleTheme.key === "aquario" ? AquarioTheme.text : Appearance.colors.colOnLayer1) :
                 (StyleTheme.key === "aquario" ? AquarioTheme.textWeak : Appearance.colors.colOutlineVariant)
 

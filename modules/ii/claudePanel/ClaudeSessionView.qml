@@ -6,15 +6,15 @@ import qs.modules.common.widgets
 import QtQuick
 import QtQuick.Layouts
 
-Rectangle {
+StyleCard {
     id: root
 
     property var session: null
     signal resumeRequested
     signal openFolderRequested
 
-    color: Appearance.colors.colLayer1
-    radius: Appearance.rounding.normal
+    stockColor: Appearance.colors.colLayer1
+    stockRadius: Appearance.rounding.normal
 
     component InfoChip: Rectangle {
         id: chip

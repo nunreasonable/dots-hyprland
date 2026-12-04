@@ -13,19 +13,49 @@ ColumnLayout {
     Layout.fillWidth: true
     spacing: 6
 
-    RowLayout {
-        spacing: 6
-        OptionalMaterialSymbol {
-            icon: root.icon
-            iconSize: Appearance.font.pixelSize.hugeass
+    Item {
+        Layout.fillWidth: true
+        implicitWidth: headerRow.implicitWidth
+        implicitHeight: headerRow.implicitHeight
+
+        Rectangle {
+            visible: PanelTheme.heading === "caption"
+            x: -8
+            y: -3
+            width: headerRow.implicitWidth + 16
+            height: headerRow.height + 6
+            color: PanelTheme.headingColor
         }
-        StyledText {
-            text: root.title
-            font.pixelSize: Appearance.font.pixelSize.larger
-            font.family: Appearance.font.family.title
-            font.weight: Font.Medium
-            color: Appearance.colors.colOnSecondaryContainer
+
+        RowLayout {
+            id: headerRow
+            width: PanelTheme.heading === "rule" ? parent.width : implicitWidth
+            spacing: 6
+            OptionalMaterialSymbol {
+                icon: root.icon
+                iconSize: Appearance.font.pixelSize.hugeass
+                color: PanelTheme.heading === "caption" ? PanelTheme.card(Appearance.colors.colLayer0) : PanelTheme.pick(Appearance.colors.colOnSecondaryContainer, PanelTheme.headingColor)
+            }
+            StyledText {
+                text: PanelTheme.headingText(root.title)
+                font.pixelSize: Appearance.font.pixelSize.larger
+                font.family: Appearance.font.family.title
+                font.weight: Font.Medium
+                color: PanelTheme.heading === "caption" ? PanelTheme.card(Appearance.colors.colLayer0) : PanelTheme.headingColor
+            }
+            Rectangle {
+                visible: PanelTheme.heading === "rule"
+                Layout.fillWidth: true
+                Layout.leftMargin: 4
+                implicitHeight: 1
+                color: PanelTheme.rule
+            }
         }
+    }
+
+    StyleRule {
+        Layout.fillWidth: true
+        kind: PanelTheme.heading
     }
 
     ColumnLayout {

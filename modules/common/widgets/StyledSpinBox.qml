@@ -17,8 +17,8 @@ SpinBox {
     opacity: root.enabled ? 1 : 0.4
 
     background: Rectangle {
-        color: Appearance.colors.colLayer2
-        radius: root.radius
+        color: PanelTheme.field(Appearance.colors.colLayer2)
+        radius: PanelTheme.controlRadius(root.radius)
     }
 
     contentItem: Item {
@@ -50,10 +50,10 @@ SpinBox {
         }
         implicitHeight: root.baseHeight
         implicitWidth: root.baseHeight
-        topLeftRadius: root.radius
-        bottomLeftRadius: root.radius
-        topRightRadius: root.innerButtonRadius
-        bottomRightRadius: root.innerButtonRadius
+        topLeftRadius: PanelTheme.controlRadius(root.radius)
+        bottomLeftRadius: PanelTheme.controlRadius(root.radius)
+        topRightRadius: PanelTheme.controlRadius(root.innerButtonRadius)
+        bottomRightRadius: PanelTheme.controlRadius(root.innerButtonRadius)
 
         color: root.down.pressed ? Appearance.colors.colLayer2Active : 
             root.down.hovered ? Appearance.colors.colLayer2Hover : 
@@ -77,10 +77,10 @@ SpinBox {
         }
         implicitHeight: root.baseHeight
         implicitWidth: root.baseHeight
-        topRightRadius: root.radius
-        bottomRightRadius: root.radius
-        topLeftRadius: root.innerButtonRadius
-        bottomLeftRadius: root.innerButtonRadius
+        topRightRadius: PanelTheme.controlRadius(root.radius)
+        bottomRightRadius: PanelTheme.controlRadius(root.radius)
+        topLeftRadius: PanelTheme.controlRadius(root.innerButtonRadius)
+        bottomLeftRadius: PanelTheme.controlRadius(root.innerButtonRadius)
 
         color: root.up.pressed ? Appearance.colors.colLayer2Active : 
             root.up.hovered ? Appearance.colors.colLayer2Hover : 

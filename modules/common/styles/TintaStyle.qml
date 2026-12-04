@@ -62,6 +62,32 @@ StyleValues {
     widgets.accent: root.ink
     widgets.accentContent: root.paper
     widgets.iconShape: "square"
+
+    panels.styled: true
+    panels.text: root.ink
+    panels.textWeak: root.inkWeak
+    panels.card: root.paper
+    panels.cardRadius: 6
+    panels.cardBorderWidth: 2
+    panels.cardBorderColor: root.ink
+    panels.control: root.paper
+    panels.controlText: root.ink
+    panels.controlRadius: 6
+    panels.controlBorderWidth: 2
+    panels.controlBorderColor: root.ink
+    panels.selected: root.ink
+    panels.selectedText: root.paper
+    panels.selectedKind: "fill"
+    panels.accent: root.ink
+    panels.accentText: root.paper
+    panels.heading: "dotted"
+    panels.headingColor: root.ink
+    panels.rule: root.ink
+    panels.switchKind: "box"
+    panels.track: root.paper
+    panels.thumb: root.ink
+    panels.fieldKind: "underline"
+    panels.field: root.paper
     palette.scheme: ({
         "m3background": root.paperDesk,
         "m3onBackground": root.ink,
