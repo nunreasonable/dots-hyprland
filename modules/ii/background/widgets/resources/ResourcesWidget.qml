@@ -10,13 +10,22 @@ import qs.modules.ii.background.widgets
 
 AbstractBackgroundWidget {
     id: root
+    property bool networkRegistered: false
+    function syncNetworkConsumer(alive) {
+        const want = alive && root.isCaractere;
+        if (want !== root.networkRegistered) {
+            ResourceUsage.networkConsumers += want ? 1 : -1;
+            root.networkRegistered = want;
+        }
+    }
+    onIsCaractereChanged: root.syncNetworkConsumer(true)
     Component.onCompleted: {
         ResourceUsage.diskConsumers++;
-        ResourceUsage.networkConsumers++;
+        root.syncNetworkConsumer(true);
     }
     Component.onDestruction: {
         ResourceUsage.diskConsumers--;
-        ResourceUsage.networkConsumers--;
+        root.syncNetworkConsumer(false);
     }
 
     configEntryName: "resources"
