@@ -124,10 +124,12 @@ Item { // Notification item area
 
         StyleShadow {
             radius: background.radius
+            visible: StyleTheme.hardShadow && !SekaiTheme.active && background.color.a > 0
         }
 
         StyleFrame {
             radius: background.radius
+            visible: StyleTheme.surface.frame && !SekaiTheme.active && background.color.a > 0
         }
 
         TintaRefreshFlash {
