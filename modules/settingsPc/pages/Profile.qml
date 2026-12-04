@@ -10,6 +10,22 @@ import qs.modules.settingsPc.widgets
 
 ContentPage {
     id: page
+
+    function setAvatar(url) {
+        const cleanPath = decodeURIComponent(FileUtils.trimFileProtocol(url));
+        const ext = cleanPath.split(".").pop().toLowerCase();
+        if (["png", "jpg", "jpeg", "webp", "bmp"].indexOf(ext) === -1)
+            return;
+        Config.options.profile.avatarPicture = cleanPath;
+        Config.options.profile.avatarPath = cleanPath.substring(0, cleanPath.lastIndexOf("/"));
+    }
+
+    FileDialog {
+        id: avatarFileDialog
+        title: Translation.tr("Choose an image")
+        nameFilters: [Translation.tr("Images (*.png *.jpg *.jpeg *.webp)"), Translation.tr("All files (*)")]
+        onAccepted: page.setAvatar(selectedFile.toString())
+    }
     forceWidth: true
 
     property string descriptionMode: Config.options.profile.descriptionText === "::uptime::" ? "uptime" : "distro"
@@ -135,12 +151,7 @@ ContentPage {
                             page.avatarDropHover = false;
                             if (!drop.hasUrls || drop.urls.length === 0)
                                 return;
-                            const cleanPath = FileUtils.trimFileProtocol(drop.urls[0]);
-                            const ext = cleanPath.split(".").pop().toLowerCase();
-                            if (["png", "jpg", "jpeg", "webp", "bmp"].indexOf(ext) === -1)
-                                return;
-                            Config.options.profile.avatarPicture = cleanPath;
-                            Config.options.profile.avatarPath = cleanPath.substring(0, cleanPath.lastIndexOf("/"));
+                            page.setAvatar(drop.urls[0].toString());
                         }
                     }
                 }
@@ -154,6 +165,13 @@ ContentPage {
                         color: Appearance.colors.colOnLayer0
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
+                    }
+
+                    W.RippleButtonWithIcon {
+                        Layout.alignment: Qt.AlignLeft
+                        materialIcon: "image"
+                        mainText: Translation.tr("Choose an image")
+                        onClicked: avatarFileDialog.open()
                     }
 
                     W.RippleButtonWithIcon {

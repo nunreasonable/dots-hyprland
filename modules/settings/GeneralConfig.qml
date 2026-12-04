@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Dialogs
 import Quickshell
 import Quickshell.Io
 import qs
@@ -9,6 +10,23 @@ import qs.modules.common.functions
 import qs.modules.common.widgets
 
 ContentPage {
+    id: generalPage
+
+    function setAvatar(url) {
+        const cleanPath = decodeURIComponent(FileUtils.trimFileProtocol(url));
+        const ext = cleanPath.split(".").pop().toLowerCase();
+        if (["png", "jpg", "jpeg", "webp", "bmp"].indexOf(ext) === -1)
+            return;
+        Config.options.profile.avatarPicture = cleanPath;
+        Config.options.profile.avatarPath = cleanPath.substring(0, cleanPath.lastIndexOf("/"));
+    }
+
+    FileDialog {
+        id: avatarFileDialog
+        title: Translation.tr("Choose an image")
+        nameFilters: [Translation.tr("Images (*.png *.jpg *.jpeg *.webp)"), Translation.tr("All files (*)")]
+        onAccepted: generalPage.setAvatar(selectedFile.toString())
+    }
     forceWidth: true
 
     Process {
@@ -52,12 +70,7 @@ ContentPage {
                         avatarDropTarget.hovered = false;
                         if (!drop.hasUrls || drop.urls.length === 0)
                             return;
-                        const cleanPath = FileUtils.trimFileProtocol(drop.urls[0]);
-                        const ext = cleanPath.split(".").pop().toLowerCase();
-                        if (["png", "jpg", "jpeg", "webp", "bmp"].indexOf(ext) === -1)
-                            return;
-                        Config.options.profile.avatarPicture = cleanPath;
-                        Config.options.profile.avatarPath = cleanPath.substring(0, cleanPath.lastIndexOf("/"));
+                        generalPage.setAvatar(drop.urls[0].toString());
                     }
                 }
             }
@@ -71,6 +84,13 @@ ContentPage {
                     color: Appearance.colors.colOnLayer0
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
+                }
+
+                RippleButtonWithIcon {
+                    Layout.alignment: Qt.AlignLeft
+                    materialIcon: "image"
+                    mainText: Translation.tr("Choose an image")
+                    onClicked: avatarFileDialog.open()
                 }
 
                 RippleButtonWithIcon {
