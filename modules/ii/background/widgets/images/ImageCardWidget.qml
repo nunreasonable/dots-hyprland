@@ -125,7 +125,7 @@ AbstractBackgroundWidget {
                 iconSize: Math.min(card.implicitWidth, card.implicitHeight) / 3
                 text: root.dropHover ? "download" : "image"
                 fill: root.dropHover ? 1 : 0
-                color: root.dropHover ? Appearance.colors.colPrimary : Appearance.colors.colOnPrimaryContainer
+                color: root.dropHover ? WidgetTheme.accentText : WidgetTheme.cardText
                 visible: root.imagePath === ""
                 Behavior on color {
                     animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)

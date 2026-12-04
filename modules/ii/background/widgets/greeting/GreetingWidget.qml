@@ -15,7 +15,7 @@ AbstractBackgroundWidget {
     implicitHeight: card.implicitHeight
 
     readonly property string displayName: Config.options.background.widgets.greeting.name !== "" ? Config.options.background.widgets.greeting.name : SystemInfo.username
-    readonly property string nameSpan: "<font color=\"" + Appearance.colors.colPrimary.toString() + "\">" + StringUtils.escapeHtml(root.displayName) + "</font>"
+    readonly property string nameSpan: "<font color=\"" + WidgetTheme.accentText.toString() + "\">" + StringUtils.escapeHtml(root.displayName) + "</font>"
 
     readonly property var greeting: Greetings.pick(root.nameSpan, DateTime.clock.date, "widget")
     readonly property string greetingLine: root.greeting.title
@@ -40,7 +40,7 @@ AbstractBackgroundWidget {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
                 text: root.greetingLine
-                color: Appearance.colors.colOnPrimaryContainer
+                color: WidgetTheme.cardText
                 font.pixelSize: Appearance.font.pixelSize.large
                 font.weight: Font.Bold
             }
@@ -49,8 +49,8 @@ AbstractBackgroundWidget {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
                 text: root.wishLine
-                color: Appearance.colors.colOnPrimaryContainer
-                opacity: 0.75
+                color: WidgetTheme.cardText
+                opacity: WidgetTheme.weak(0.75)
                 font.pixelSize: Appearance.font.pixelSize.small
             }
         }

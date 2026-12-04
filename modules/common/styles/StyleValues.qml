@@ -61,10 +61,33 @@ QtObject {
         property var scheme
     }
 
+    component WidgetTokens: QtObject {
+        property bool styled: false
+        property var card
+        property var cardText
+        property var tile
+        property var tileText
+        property var tileRadius
+        property int tileBorderWidth: 0
+        property var tileBorderColor
+        property string tileDecor: ""
+        property var gap
+        property var accent
+        property var accentContent
+        property var accentText
+        property var icon
+        property var iconContent
+        property string iconShape: "cookie"
+        property bool panes: false
+        property string levels: ""
+        property bool lcd: false
+    }
+
     property SurfaceTokens surface: SurfaceTokens {}
     property ElevationTokens elevation: ElevationTokens {}
     property TypeTokens type: TypeTokens {}
     property MotionTokens motion: MotionTokens {}
     property TextureTokens texture: TextureTokens {}
     property PaletteTokens palette: PaletteTokens {}
+    property WidgetTokens widgets: WidgetTokens {}
 }

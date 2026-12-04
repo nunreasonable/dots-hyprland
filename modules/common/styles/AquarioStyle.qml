@@ -34,4 +34,17 @@ StyleValues {
     palette.onAccent: AquarioTheme.onWater
     palette.text: AquarioTheme.text
     palette.scheme: AquarioTheme.scheme
+
+    widgets.styled: true
+    widgets.card: AquarioTheme.glassSolid
+    widgets.cardText: AquarioTheme.text
+    widgets.tile: AquarioTheme.card
+    widgets.tileText: AquarioTheme.text
+    widgets.tileRadius: 18
+    widgets.tileDecor: "glass"
+    widgets.accent: AquarioTheme.waterDeep
+    widgets.accentContent: AquarioTheme.onWater
+    widgets.accentText: AquarioTheme.dark ? AquarioTheme.waterTop : AquarioTheme.waterDeep
+    widgets.iconShape: "circle"
+    widgets.levels: "water"
 }

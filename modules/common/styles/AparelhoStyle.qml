@@ -90,6 +90,21 @@ StyleValues {
             "m3onTertiaryContainer": "#1C1D1F"
         })
 
+    widgets.styled: true
+    widgets.card: dark ? "#2A2B2E" : "#D9DBDC"
+    widgets.cardText: dark ? "#C9CCCE" : "#2A2B2E"
+    widgets.tile: keyLightFill
+    widgets.tileText: legend
+    widgets.tileRadius: 6
+    widgets.tileDecor: "key"
+    widgets.accent: jade
+    widgets.accentContent: "#0E2A22"
+    widgets.accentText: legend
+    widgets.icon: keyDarkFill
+    widgets.iconContent: paper
+    widgets.iconShape: "square"
+    widgets.lcd: true
+
     type.ui: "Archivo"
     type.display: "Archivo"
     type.numbers: "DSEG7 Classic"

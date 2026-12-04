@@ -140,9 +140,9 @@ AbstractBackgroundWidget {
         implicitWidth: 40
         implicitHeight: 40
         radius: width / 2
-        color: filled ? Appearance.colors.colOnPrimaryContainer : "transparent"
+        color: filled ? WidgetTheme.cardText : "transparent"
         border.width: filled ? 0 : 1
-        border.color: Appearance.colors.colOnPrimaryContainer
+        border.color: WidgetTheme.cardText
 
         signal clicked
 
@@ -150,7 +150,7 @@ AbstractBackgroundWidget {
             anchors.centerIn: parent
             iconSize: Appearance.font.pixelSize.normal
             text: parent.icon
-            color: filled ? Appearance.colors.colPrimaryContainer : Appearance.colors.colOnPrimaryContainer
+            color: filled ? WidgetTheme.card : WidgetTheme.cardText
         }
         MouseArea {
             anchors.fill: parent
@@ -216,7 +216,7 @@ AbstractBackgroundWidget {
                         text: Translation.tr("Hi, %1!").arg(root.username)
                         font.pixelSize: Appearance.font.pixelSize.normal
                         font.weight: Font.Bold
-                        color: Appearance.colors.colOnPrimaryContainer
+                        color: WidgetTheme.cardText
                         elide: Text.ElideRight
                     }
 
@@ -224,7 +224,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         text: root.greetingText
                         font.pixelSize: Appearance.font.pixelSize.small
-                        color: Appearance.colors.colOnPrimaryContainer
+                        color: WidgetTheme.cardText
                         opacity: 0.8
                         elide: Text.ElideRight
                     }
@@ -233,8 +233,8 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         text: root.todayString
                         font.pixelSize: Appearance.font.pixelSize.smaller
-                        color: Appearance.colors.colOnPrimaryContainer
-                        opacity: 0.6
+                        color: WidgetTheme.cardText
+                        opacity: WidgetTheme.weak(0.6)
                         elide: Text.ElideRight
                     }
                 }
@@ -268,15 +268,15 @@ AbstractBackgroundWidget {
                             text: root.username
                             font.pixelSize: Appearance.font.pixelSize.normal
                             font.weight: Font.Bold
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: WidgetTheme.cardText
                             elide: Text.ElideRight
                         }
                         StyledText {
                             Layout.fillWidth: true
                             text: Translation.tr("Up • %1").arg(DateTime.uptime)
                             font.pixelSize: Appearance.font.pixelSize.smaller
-                            color: Appearance.colors.colOnPrimaryContainer
-                            opacity: 0.6
+                            color: WidgetTheme.cardText
+                            opacity: WidgetTheme.weak(0.6)
                             elide: Text.ElideRight
                         }
                     }
@@ -291,7 +291,7 @@ AbstractBackgroundWidget {
                         Layout.alignment: Qt.AlignTop
                         iconSize: Appearance.font.pixelSize.normal
                         text: root.currentQuip?.icon ?? ""
-                        color: Appearance.colors.colOnPrimaryContainer
+                        color: WidgetTheme.cardText
                         opacity: 0.85
                     }
 
@@ -299,7 +299,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                         font.pixelSize: Appearance.font.pixelSize.small
-                        color: Appearance.colors.colOnPrimaryContainer
+                        color: WidgetTheme.cardText
                         opacity: 0.85
                         text: root.currentQuip?.text ?? ""
                     }
@@ -317,7 +317,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         implicitHeight: 40
                         radius: Appearance.rounding.full
-                        color: Appearance.colors.colOnPrimaryContainer
+                        color: WidgetTheme.cardText
 
                         RowLayout {
                             anchors.centerIn: parent
@@ -325,12 +325,12 @@ AbstractBackgroundWidget {
                             MaterialSymbol {
                                 iconSize: Appearance.font.pixelSize.normal
                                 text: "lock"
-                                color: Appearance.colors.colPrimaryContainer
+                                color: WidgetTheme.card
                             }
                             StyledText {
                                 font.pixelSize: Appearance.font.pixelSize.small
                                 font.weight: Font.DemiBold
-                                color: Appearance.colors.colPrimaryContainer
+                                color: WidgetTheme.card
                                 text: GlobalStates.screenLocked ? Translation.tr("Locked") : Translation.tr("Lock")
                             }
                         }
@@ -381,15 +381,15 @@ AbstractBackgroundWidget {
                             text: root.username
                             font.pixelSize: Appearance.font.pixelSize.large
                             font.weight: Font.Bold
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: WidgetTheme.cardText
                             elide: Text.ElideRight
                         }
                         StyledText {
                             Layout.fillWidth: true
                             text: root.greetingText
                             font.pixelSize: Appearance.font.pixelSize.small
-                            color: Appearance.colors.colOnPrimaryContainer
-                            opacity: 0.7
+                            color: WidgetTheme.cardText
+                            opacity: WidgetTheme.weak(0.7)
                             elide: Text.ElideRight
                         }
                     }
@@ -412,14 +412,14 @@ AbstractBackgroundWidget {
                             text: root.uptimeDays
                             font.pixelSize: Appearance.font.pixelSize.normal
                             font.weight: Font.Bold
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: WidgetTheme.cardText
                         }
                         StyledText {
                             Layout.alignment: Qt.AlignHCenter
                             text: Translation.tr("days")
                             font.pixelSize: Appearance.font.pixelSize.smaller
-                            color: Appearance.colors.colOnPrimaryContainer
-                            opacity: 0.6
+                            color: WidgetTheme.cardText
+                            opacity: WidgetTheme.weak(0.6)
                         }
                     }
                     ColumnLayout {
@@ -429,14 +429,14 @@ AbstractBackgroundWidget {
                             text: root.uptimeHours
                             font.pixelSize: Appearance.font.pixelSize.normal
                             font.weight: Font.Bold
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: WidgetTheme.cardText
                         }
                         StyledText {
                             Layout.alignment: Qt.AlignHCenter
                             text: Translation.tr("hours")
                             font.pixelSize: Appearance.font.pixelSize.smaller
-                            color: Appearance.colors.colOnPrimaryContainer
-                            opacity: 0.6
+                            color: WidgetTheme.cardText
+                            opacity: WidgetTheme.weak(0.6)
                         }
                     }
                     ColumnLayout {
@@ -446,14 +446,14 @@ AbstractBackgroundWidget {
                             text: root.uptimeMinutes
                             font.pixelSize: Appearance.font.pixelSize.normal
                             font.weight: Font.Bold
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: WidgetTheme.cardText
                         }
                         StyledText {
                             Layout.alignment: Qt.AlignHCenter
                             text: Translation.tr("min")
                             font.pixelSize: Appearance.font.pixelSize.smaller
-                            color: Appearance.colors.colOnPrimaryContainer
-                            opacity: 0.6
+                            color: WidgetTheme.cardText
+                            opacity: WidgetTheme.weak(0.6)
                         }
                     }
 
@@ -474,7 +474,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         implicitHeight: 36
                         radius: Appearance.rounding.full
-                        color: Appearance.colors.colOnPrimaryContainer
+                        color: WidgetTheme.cardText
 
                         RowLayout {
                             anchors.centerIn: parent
@@ -482,12 +482,12 @@ AbstractBackgroundWidget {
                             MaterialSymbol {
                                 iconSize: Appearance.font.pixelSize.normal
                                 text: "lock"
-                                color: Appearance.colors.colPrimaryContainer
+                                color: WidgetTheme.card
                             }
                             StyledText {
                                 font.pixelSize: Appearance.font.pixelSize.small
                                 font.weight: Font.DemiBold
-                                color: Appearance.colors.colPrimaryContainer
+                                color: WidgetTheme.card
                                 text: GlobalStates.screenLocked ? Translation.tr("Locked") : Translation.tr("Lock")
                             }
                         }

@@ -224,7 +224,7 @@ AbstractBackgroundWidget {
                     fill: 1
                     text: "music_note"
                     iconSize: root.cardHeight / 3
-                    color: Appearance.colors.colOnSecondaryContainer
+                    color: WidgetTheme.artText
                     visible: root.displayedArtFilePath === ""
                 }
 
@@ -269,14 +269,14 @@ AbstractBackgroundWidget {
                             text: "skip_previous"
                             iconSize: 16
                             fill: 1
-                            color: Appearance.colors.colPrimary
+                            color: WidgetTheme.accentText
                         }
                     }
 
-                    MaterialShapeWrappedMaterialSymbol {
+                    StyleIcon {
                         shape: MaterialShape.Shape.Cookie12Sided
-                        color: Appearance.colors.colPrimary
-                        colSymbol: Appearance.colors.colOnPrimary
+                        color: WidgetTheme.accent
+                        colSymbol: WidgetTheme.accentContent
                         text: root.currentPlayer?.isPlaying ? "pause" : "play_arrow"
                         iconSize: 18
                         fill: 1
@@ -302,7 +302,7 @@ AbstractBackgroundWidget {
                             text: "skip_next"
                             iconSize: 16
                             fill: 1
-                            color: Appearance.colors.colPrimary
+                            color: WidgetTheme.accentText
                         }
                     }
                 }
@@ -319,7 +319,7 @@ AbstractBackgroundWidget {
                     id: artBlock
                     Layout.fillHeight: true
                     Layout.preferredWidth: root.cardHeight
-                    color: Appearance.colors.colSurfaceContainerLow
+                    color: WidgetTheme.art
                     topLeftRadius: card.radius
                     bottomLeftRadius: card.radius
                     topRightRadius: 0
@@ -353,7 +353,7 @@ AbstractBackgroundWidget {
                         fill: 1
                         text: "music_note"
                         iconSize: root.cardHeight / 3
-                        color: Appearance.colors.colOnSecondaryContainer
+                        color: WidgetTheme.artText
                         visible: root.displayedArtFilePath === ""
                     }
                 }
@@ -377,15 +377,15 @@ AbstractBackgroundWidget {
                             text: root.currentPlayer?.trackArtist ?? Translation.tr("Play")
                             font.pixelSize: Appearance.font.pixelSize.small
                             font.weight: Font.DemiBold
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: WidgetTheme.cardText
                             elide: Text.ElideRight
                         }
                         StyledText {
                             Layout.fillWidth: true
                             text: root.currentPlayer?.trackTitle ?? Translation.tr("Something")
                             font.pixelSize: Appearance.font.pixelSize.smaller
-                            color: Appearance.colors.colOnPrimaryContainer
-                            opacity: 0.6
+                            color: WidgetTheme.cardText
+                            opacity: WidgetTheme.weak(0.6)
                             elide: Text.ElideRight
                         }
                     }
@@ -405,8 +405,8 @@ AbstractBackgroundWidget {
                             implicitHeight: 28
                             buttonRadius: Appearance.rounding?.full ?? 999
                             colBackground: "transparent"
-                            colBackgroundHover: Appearance.colors.colPrimaryContainerHover
-                            colRipple: Appearance.colors.colPrimaryContainerActive
+                            colBackgroundHover: WidgetTheme.cardHover
+                            colRipple: WidgetTheme.cardActive
                             downAction: () => root.currentPlayer?.previous()
 
                             MaterialSymbol {
@@ -414,14 +414,14 @@ AbstractBackgroundWidget {
                                 text: "skip_previous"
                                 iconSize: root.buttonIconSize - 2
                                 fill: 1
-                                color: Appearance.colors.colOnPrimaryContainer
+                                color: WidgetTheme.cardText
                             }
                         }
 
-                        MaterialShapeWrappedMaterialSymbol {
+                        StyleIcon {
                             shape: MaterialShape.Shape.Cookie12Sided
-                            color: Appearance.colors.colPrimary
-                            colSymbol: Appearance.colors.colOnPrimary
+                            color: WidgetTheme.accent
+                            colSymbol: WidgetTheme.accentContent
                             text: root.currentPlayer?.isPlaying ? "pause" : "play_arrow"
                             iconSize: root.buttonIconSize + 4
                             fill: 1
@@ -438,8 +438,8 @@ AbstractBackgroundWidget {
                             implicitHeight: 28
                             buttonRadius: Appearance.rounding?.full ?? 999
                             colBackground: "transparent"
-                            colBackgroundHover: Appearance.colors.colPrimaryContainerHover
-                            colRipple: Appearance.colors.colPrimaryContainerActive
+                            colBackgroundHover: WidgetTheme.cardHover
+                            colRipple: WidgetTheme.cardActive
                             downAction: () => root.currentPlayer?.next()
 
                             MaterialSymbol {
@@ -447,7 +447,7 @@ AbstractBackgroundWidget {
                                 text: "skip_next"
                                 iconSize: root.buttonIconSize - 2
                                 fill: 1
-                                color: Appearance.colors.colOnPrimaryContainer
+                                color: WidgetTheme.cardText
                             }
                         }
                     }
@@ -465,7 +465,7 @@ AbstractBackgroundWidget {
                     id: bigArt
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    color: Appearance.colors.colSurfaceContainerLow
+                    color: WidgetTheme.art
                     topLeftRadius: card.radius
                     topRightRadius: card.radius
                     bottomLeftRadius: 0
@@ -499,7 +499,7 @@ AbstractBackgroundWidget {
                         fill: 1
                         text: "music_note"
                         iconSize: root.cardHeight / 2.5
-                        color: Appearance.colors.colOnSecondaryContainer
+                        color: WidgetTheme.artText
                         visible: root.displayedArtFilePath === ""
                     }
                 }
@@ -517,15 +517,15 @@ AbstractBackgroundWidget {
                         text: root.currentPlayer?.trackArtist ?? Translation.tr("Play")
                         font.pixelSize: Appearance.font.pixelSize.normal
                         font.weight: Font.DemiBold
-                        color: Appearance.colors.colOnPrimaryContainer
+                        color: WidgetTheme.cardText
                         elide: Text.ElideRight
                     }
                     StyledText {
                         Layout.fillWidth: true
                         text: root.currentPlayer?.trackTitle ?? Translation.tr("Something")
                         font.pixelSize: Appearance.font.pixelSize.small
-                        color: Appearance.colors.colOnPrimaryContainer
-                        opacity: 0.65
+                        color: WidgetTheme.cardText
+                        opacity: WidgetTheme.weak(0.65)
                         elide: Text.ElideRight
                     }
                 }
@@ -543,8 +543,8 @@ AbstractBackgroundWidget {
                         implicitHeight: 28
                         buttonRadius: Appearance.rounding?.full ?? 999
                         colBackground: "transparent"
-                        colBackgroundHover: Appearance.colors.colPrimaryContainerHover
-                        colRipple: Appearance.colors.colPrimaryContainerActive
+                        colBackgroundHover: WidgetTheme.cardHover
+                        colRipple: WidgetTheme.cardActive
                         downAction: () => root.currentPlayer?.previous()
 
                         MaterialSymbol {
@@ -552,14 +552,14 @@ AbstractBackgroundWidget {
                             text: "skip_previous"
                             iconSize: root.buttonIconSize - 2
                             fill: 1
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: WidgetTheme.cardText
                         }
                     }
 
-                    MaterialShapeWrappedMaterialSymbol {
+                    StyleIcon {
                         shape: MaterialShape.Shape.Cookie12Sided
-                        color: Appearance.colors.colPrimary
-                        colSymbol: Appearance.colors.colOnPrimary
+                        color: WidgetTheme.accent
+                        colSymbol: WidgetTheme.accentContent
                         text: root.currentPlayer?.isPlaying ? "pause" : "play_arrow"
                         iconSize: root.buttonIconSize + 6
                         fill: 1
@@ -576,8 +576,8 @@ AbstractBackgroundWidget {
                         implicitHeight: 28
                         buttonRadius: Appearance.rounding?.full ?? 999
                         colBackground: "transparent"
-                        colBackgroundHover: Appearance.colors.colPrimaryContainerHover
-                        colRipple: Appearance.colors.colPrimaryContainerActive
+                        colBackgroundHover: WidgetTheme.cardHover
+                        colRipple: WidgetTheme.cardActive
                         downAction: () => root.currentPlayer?.next()
 
                         MaterialSymbol {
@@ -585,7 +585,7 @@ AbstractBackgroundWidget {
                             text: "skip_next"
                             iconSize: root.buttonIconSize - 2
                             fill: 1
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: WidgetTheme.cardText
                         }
                     }
                 }
@@ -608,7 +608,7 @@ AbstractBackgroundWidget {
                         anchors.top: parent.top
                         anchors.bottom: parent.bottom
                         width: root.cardHeight
-                        color: Appearance.colors.colSurfaceContainerLow
+                        color: WidgetTheme.art
                         topLeftRadius: card.radius
                         bottomLeftRadius: card.radius
                         topRightRadius: 0
@@ -642,7 +642,7 @@ AbstractBackgroundWidget {
                             fill: 1
                             text: "music_note"
                             iconSize: root.cardHeight / 3
-                            color: Appearance.colors.colOnSecondaryContainer
+                            color: WidgetTheme.artText
                             visible: root.displayedArtFilePath === ""
                         }
                     }
@@ -669,7 +669,7 @@ AbstractBackgroundWidget {
                                 text: root.currentPlayer?.trackArtist ?? Translation.tr("Play")
                                 font.pixelSize: Appearance.font.pixelSize.normal
                                 font.weight: Font.DemiBold
-                                color: Appearance.colors.colOnPrimaryContainer
+                                color: WidgetTheme.cardText
                                 elide: Text.ElideRight
                             }
 
@@ -677,20 +677,20 @@ AbstractBackgroundWidget {
                                 Layout.fillWidth: true
                                 text: root.currentPlayer?.trackTitle ?? Translation.tr("Something")
                                 font.pixelSize: Appearance.font.pixelSize.small
-                                color: Appearance.colors.colOnPrimaryContainer
-                                opacity: 0.65
+                                color: WidgetTheme.cardText
+                                opacity: WidgetTheme.weak(0.65)
                                 elide: Text.ElideRight
                             }
                         }
 
-                        Rectangle {
+                        StyleTile {
                             id: controlsPill
                             visible: root.showControls
                             Layout.alignment: Qt.AlignRight
                             implicitWidth: controlsRow.implicitWidth + 10
                             implicitHeight: root.buttonSize + 8
-                            radius: StyleTheme.key === "caractere" ? 0 : (Appearance.rounding?.full ?? 999)
-                            color: ColorUtils.transparentize(Appearance.colors.colOnPrimaryContainer, 0.9)
+                            stockRadius: Appearance.rounding?.full ?? 999
+                            stockColor: ColorUtils.transparentize(WidgetTheme.cardText, 0.9)
 
                             RowLayout {
                                 id: controlsRow
@@ -701,9 +701,9 @@ AbstractBackgroundWidget {
                                     implicitWidth: root.buttonSize
                                     implicitHeight: root.buttonSize
                                     buttonRadius: Appearance.rounding?.full ?? 999
-                                    colBackground: root.showLyrics ? Appearance.colors.colPrimary : "transparent"
-                                    colBackgroundHover: Appearance.colors.colPrimaryContainerHover
-                                    colRipple: Appearance.colors.colPrimaryContainerActive
+                                    colBackground: root.showLyrics ? WidgetTheme.accent : "transparent"
+                                    colBackgroundHover: WidgetTheme.cardHover
+                                    colRipple: WidgetTheme.cardActive
                                     downAction: () => { root.showLyrics = !root.showLyrics; }
 
                                     MaterialSymbol {
@@ -711,14 +711,14 @@ AbstractBackgroundWidget {
                                         text: "lyrics"
                                         iconSize: root.buttonIconSize
                                         fill: root.showLyrics ? 1 : 0
-                                        color: root.showLyrics ? Appearance.colors.colOnPrimary : Appearance.colors.colOnPrimaryContainer
+                                        color: root.showLyrics ? WidgetTheme.accentContent : WidgetTheme.cardText
                                     }
                                 }
 
-                                MaterialShapeWrappedMaterialSymbol {
+                                StyleIcon {
                                     shape: MaterialShape.Shape.Cookie12Sided
-                                    color: Appearance.colors.colPrimary
-                                    colSymbol: Appearance.colors.colOnPrimary
+                                    color: WidgetTheme.accent
+                                    colSymbol: WidgetTheme.accentContent
                                     text: root.currentPlayer?.isPlaying ? "pause" : "play_arrow"
                                     iconSize: root.buttonIconSize + 12
                                     fill: 1
@@ -735,8 +735,8 @@ AbstractBackgroundWidget {
                                     implicitHeight: root.buttonSize
                                     buttonRadius: Appearance.rounding?.full ?? 999
                                     colBackground: "transparent"
-                                    colBackgroundHover: Appearance.colors.colPrimaryContainerHover
-                                    colRipple: Appearance.colors.colPrimaryContainerActive
+                                    colBackgroundHover: WidgetTheme.cardHover
+                                    colRipple: WidgetTheme.cardActive
                                     downAction: () => root.currentPlayer?.next()
                                     altAction: () => root.currentPlayer?.previous()
 
@@ -745,7 +745,7 @@ AbstractBackgroundWidget {
                                         text: "skip_next"
                                         iconSize: root.buttonIconSize
                                         fill: 1
-                                        color: Appearance.colors.colOnPrimaryContainer
+                                        color: WidgetTheme.cardText
                                     }
                                 }
                             }
@@ -770,11 +770,11 @@ AbstractBackgroundWidget {
                             }
                             GradientStop {
                                 position: 0.2
-                                color: Appearance.colors.colOnPrimaryContainer
+                                color: WidgetTheme.cardText
                             }
                             GradientStop {
                                 position: 0.8
-                                color: Appearance.colors.colOnPrimaryContainer
+                                color: WidgetTheme.cardText
                             }
                             GradientStop {
                                 position: 1.0
@@ -795,11 +795,11 @@ AbstractBackgroundWidget {
                         anchors.leftMargin: 16
                         anchors.rightMargin: 16
                         textAlignment: Text.AlignHCenter
-                        textColor: Appearance.colors.colOnPrimaryContainer
-                        activeColor: Appearance.colors.colPrimary
+                        textColor: WidgetTheme.cardText
+                        activeColor: WidgetTheme.accentText
                         dimColor: Appearance.colors.colSubtext
-                        indicatorColor: Appearance.colors.colPrimary
-                        indicatorShapeColor: Appearance.colors.colOnPrimary
+                        indicatorColor: WidgetTheme.accent
+                        indicatorShapeColor: WidgetTheme.accentContent
                     }
                 }
             }
@@ -816,7 +816,7 @@ AbstractBackgroundWidget {
                     id: labelArea
                     Layout.fillWidth: true
                     Layout.preferredHeight: 82
-                    color: Appearance.colors.colSurfaceContainerLow
+                    color: WidgetTheme.art
                     topLeftRadius: card.radius
                     topRightRadius: card.radius
                     bottomLeftRadius: 0
@@ -837,8 +837,8 @@ AbstractBackgroundWidget {
                             Layout.preferredWidth: 54
                             Layout.preferredHeight: 54
                             Layout.alignment: Qt.AlignVCenter
-                            color: Appearance.colors.colPrimaryContainer
-                            radius: StyleTheme.key === "caractere" ? 0 : (Appearance.rounding?.normal ?? 12)
+                            color: WidgetTheme.card
+                            radius: WidgetTheme.tileRadius(Appearance.rounding?.normal ?? 12)
                             clip: true
                             layer.enabled: true
                             layer.effect: OpacityMask {
@@ -865,7 +865,7 @@ AbstractBackgroundWidget {
                                 fill: 1
                                 text: "music_note"
                                 iconSize: 22
-                                color: Appearance.colors.colOnPrimaryContainer
+                                color: WidgetTheme.cardText
                                 visible: root.displayedArtFilePath === ""
                             }
                         }
@@ -882,15 +882,15 @@ AbstractBackgroundWidget {
                                 font.pixelSize: Appearance.font.pixelSize.small
                                 font.weight: Font.DemiBold
                                 font.italic: true
-                                color: Appearance.colors.colOnPrimaryContainer
+                                color: WidgetTheme.cardText
                                 elide: Text.ElideRight
                             }
                             StyledText {
                                 Layout.fillWidth: true
                                 text: root.currentPlayer?.trackArtist ?? Translation.tr("Something")
                                 font.pixelSize: Appearance.font.pixelSize.smaller
-                                color: Appearance.colors.colOnPrimaryContainer
-                                opacity: 0.65
+                                color: WidgetTheme.cardText
+                                opacity: WidgetTheme.weak(0.65)
                                 elide: Text.ElideRight
                             }
                         }
@@ -899,10 +899,10 @@ AbstractBackgroundWidget {
                             spacing: 2
                             visible: root.showControls
 
-                            MaterialShapeWrappedMaterialSymbol {
+                            StyleIcon {
                                 shape: MaterialShape.Shape.Cookie12Sided
-                                color: Appearance.colors.colPrimary
-                                colSymbol: Appearance.colors.colOnPrimary
+                                color: WidgetTheme.accent
+                                colSymbol: WidgetTheme.accentContent
                                 text: root.currentPlayer?.isPlaying ? "pause" : "play_arrow"
                                 iconSize: root.buttonIconSize + 10
                                 fill: 1
@@ -927,7 +927,7 @@ AbstractBackgroundWidget {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    color: ColorUtils.transparentize(Appearance.colors.colOnPrimaryContainer, 0.88)
+                    color: ColorUtils.transparentize(WidgetTheme.cardText, 0.88)
                     topLeftRadius: 0
                     topRightRadius: 0
                     bottomLeftRadius: card.radius
@@ -938,11 +938,11 @@ AbstractBackgroundWidget {
                         anchors.fill: parent
                         anchors.margins: 10
                         textAlignment: Text.AlignHCenter
-                        textColor: Appearance.colors.colOnPrimaryContainer
-                        activeColor: Appearance.colors.colPrimary
+                        textColor: WidgetTheme.cardText
+                        activeColor: WidgetTheme.accentText
                         dimColor: Appearance.colors.colSubtext
-                        indicatorColor: Appearance.colors.colPrimary
-                        indicatorShapeColor: Appearance.colors.colOnPrimary
+                        indicatorColor: WidgetTheme.accent
+                        indicatorShapeColor: WidgetTheme.accentContent
                     }
                 }
             }

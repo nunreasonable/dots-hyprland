@@ -67,7 +67,7 @@ AbstractBackgroundWidget {
             id: contentRect
             anchors.fill: parent
             widget: root
-            color: sizeMode === "4x1" ? "transparent" : Appearance.colors.colPrimaryContainer
+            color: sizeMode === "4x1" ? "transparent" : WidgetTheme.card
             shadowed: sizeMode !== "4x1" && Config.options.background.widgets.shadow
             blurred: Config.options.background.widgets.blurWidgets && sizeMode === "2x2"
 
@@ -87,8 +87,8 @@ AbstractBackgroundWidget {
                     MaterialSymbol {
                         iconSize: Appearance.font.pixelSize.hugeass
                         text: "location_on"
-                        color: Appearance.colors.colOnPrimaryContainer
-                        opacity: 0.6
+                        color: WidgetTheme.cardText
+                        opacity: WidgetTheme.weak(0.6)
                     }
                     ColumnLayout {
                         Layout.fillWidth: true
@@ -97,7 +97,7 @@ AbstractBackgroundWidget {
                             Layout.fillWidth: true
                             font.pixelSize: Appearance.font.pixelSize.normal
                             font.weight: Font.Medium
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: WidgetTheme.cardText
                             text: root.localCityName
                             elide: Text.ElideRight
                         }
@@ -105,16 +105,15 @@ AbstractBackgroundWidget {
                     Item {
                         Layout.fillWidth: true
                     }
-                    Rectangle {
-                        radius: Appearance.rounding.full
-                        color: ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)
+                    StyleTile {
+                        stockRadius: Appearance.rounding.full
                         implicitWidth: 28
                         implicitHeight: 28
                         MaterialSymbol {
                             anchors.centerIn: parent
                             iconSize: Appearance.font.pixelSize.normal
                             text: "settings"
-                            color: Appearance.colors.colOnSurfaceVariant
+                            color: WidgetTheme.tileText
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -135,14 +134,14 @@ AbstractBackgroundWidget {
                         font.features: ({
                                 "tnum": 1
                             })
-                        color: Appearance.colors.colOnPrimaryContainer
+                        color: WidgetTheme.cardText
                         text: root.localTime
                     }
                     StyledText {
                         Layout.alignment: Qt.AlignRight
                         font.pixelSize: Appearance.font.pixelSize.small
-                        color: Appearance.colors.colOnPrimaryContainer
-                        opacity: 0.7
+                        color: WidgetTheme.cardText
+                        opacity: WidgetTheme.weak(0.7)
                         text: root.localDate
                     }
                 }
@@ -162,9 +161,9 @@ AbstractBackgroundWidget {
                             required property int index
                             Layout.preferredWidth: 120
                             Layout.preferredHeight: 54
-                            radius: Appearance.rounding.normal
-                            color: modelData.isDay ? Appearance.colors.colPrimary : ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)
-                            property color fg: modelData.isDay ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer0
+                            radius: WidgetTheme.tileRadius(Appearance.rounding.normal)
+                            color: modelData.isDay ? WidgetTheme.accent : WidgetTheme.tile
+                            property color fg: modelData.isDay ? WidgetTheme.accentContent : (WidgetTheme.styled ? WidgetTheme.tileText : Appearance.colors.colOnLayer0)
                             Behavior on color {
                                 ColorAnimation {
                                     duration: 400
@@ -190,7 +189,7 @@ AbstractBackgroundWidget {
                                     StyledText {
                                         font.pixelSize: Appearance.font.pixelSize.smallest
                                         color: cityCard.fg
-                                        opacity: 0.6
+                                        opacity: WidgetTheme.weak(0.6)
                                         text: cityCard.modelData.offset
                                     }
                                 }
@@ -244,7 +243,7 @@ AbstractBackgroundWidget {
                                 anchors.centerIn: parent
                                 iconSize: Appearance.font.pixelSize.normal
                                 text: "arrow_back"
-                                color: Appearance.colors.colOnSurfaceVariant
+                                color: WidgetTheme.tileText
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -285,7 +284,7 @@ AbstractBackgroundWidget {
 
                             SettingsPcWidgets.StyledComboBoxSearch {
                                 model: WorldClock.comboModel
-                                colBackground: ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)
+                                colBackground: WidgetTheme.tile
                                 textRole: "label"
                                 currentIndex: WorldClock.comboModel.findIndex(m => m.tz === WorldClock.timezones[0])
                                 onActivated: idx => WorldClock.setTimezone(0, WorldClock.comboModel[idx].tz)
@@ -293,21 +292,21 @@ AbstractBackgroundWidget {
                             SettingsPcWidgets.StyledComboBoxSearch {
                                 model: WorldClock.comboModel
                                 textRole: "label"
-                                colBackground: ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)
+                                colBackground: WidgetTheme.tile
                                 currentIndex: WorldClock.comboModel.findIndex(m => m.tz === WorldClock.timezones[1])
                                 onActivated: idx => WorldClock.setTimezone(1, WorldClock.comboModel[idx].tz)
                             }
                             SettingsPcWidgets.StyledComboBoxSearch {
                                 model: WorldClock.comboModel
                                 textRole: "label"
-                                colBackground: ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)
+                                colBackground: WidgetTheme.tile
                                 currentIndex: WorldClock.comboModel.findIndex(m => m.tz === WorldClock.timezones[2])
                                 onActivated: idx => WorldClock.setTimezone(2, WorldClock.comboModel[idx].tz)
                             }
                             SettingsPcWidgets.StyledComboBoxSearch {
                                 model: WorldClock.comboModel
                                 textRole: "label"
-                                colBackground: ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)
+                                colBackground: WidgetTheme.tile
                                 currentIndex: WorldClock.comboModel.findIndex(m => m.tz === WorldClock.timezones[3])
                                 onActivated: idx => WorldClock.setTimezone(3, WorldClock.comboModel[idx].tz)
                             }
@@ -349,7 +348,7 @@ AbstractBackgroundWidget {
                             sourceComponent: FastBlurred {
                                 blurSource: root.wallpaperItem
                                 cardRadius: Appearance.rounding?.verylarge ?? 30
-                                tint: (clockWrapper.cityData?.isDay ?? true) ? Appearance.colors.colPrimary : Appearance.colors.colLayer1
+                                tint: (clockWrapper.cityData?.isDay ?? true) ? WidgetTheme.accent : Appearance.colors.colLayer1
                                 tintOpacity: 0.55
                                 trackX: root.x
                                 trackY: root.y
@@ -361,11 +360,11 @@ AbstractBackgroundWidget {
                             anchors.fill: parent
                             radius: Appearance.rounding?.verylarge ?? 30
 
-                            backgroundColor: (!Platform.isWindows && Config.options.background.widgets.blurWidgets) ? "transparent" : ((clockWrapper.cityData?.isDay ?? true) ? Appearance.colors.colPrimary : Appearance.colors.colPrimaryContainer)
-                            handColor: (clockWrapper.cityData?.isDay ?? true) ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer0
-                            centerDotColor: (clockWrapper.cityData?.isDay ?? true) ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer0
+                            backgroundColor: (!Platform.isWindows && Config.options.background.widgets.blurWidgets) ? "transparent" : ((clockWrapper.cityData?.isDay ?? true) ? WidgetTheme.accent : WidgetTheme.card)
+                            handColor: (clockWrapper.cityData?.isDay ?? true) ? WidgetTheme.accentContent : (WidgetTheme.styled ? WidgetTheme.cardText : Appearance.colors.colOnLayer0)
+                            centerDotColor: (clockWrapper.cityData?.isDay ?? true) ? WidgetTheme.accentContent : (WidgetTheme.styled ? WidgetTheme.cardText : Appearance.colors.colOnLayer0)
                             label: clockWrapper.cityData?.name ?? ""
-                            labelColor: Qt.rgba(((clockWrapper.cityData?.isDay ?? true) ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer0).r, ((clockWrapper.cityData?.isDay ?? true) ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer0).g, ((clockWrapper.cityData?.isDay ?? true) ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer0).b, 0.75)
+                            labelColor: Qt.rgba(((clockWrapper.cityData?.isDay ?? true) ? WidgetTheme.accentContent : (WidgetTheme.styled ? WidgetTheme.cardText : Appearance.colors.colOnLayer0)).r, ((clockWrapper.cityData?.isDay ?? true) ? WidgetTheme.accentContent : (WidgetTheme.styled ? WidgetTheme.cardText : Appearance.colors.colOnLayer0)).g, ((clockWrapper.cityData?.isDay ?? true) ? WidgetTheme.accentContent : (WidgetTheme.styled ? WidgetTheme.cardText : Appearance.colors.colOnLayer0)).b, 0.75)
                             labelSpacing: 6
                             autoTime: false
                             hourAngle: {

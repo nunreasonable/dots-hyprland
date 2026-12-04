@@ -66,6 +66,20 @@ StyleValues {
     palette.accent: root.inkB
     palette.onAccent: root.darkPaper ? root.paper : root.overprint
     palette.text: root.text
+
+    widgets.styled: true
+    widgets.card: root.paper
+    widgets.cardText: root.text
+    widgets.tile: root.paper
+    widgets.tileText: root.text
+    widgets.tileRadius: 12
+    widgets.tileBorderWidth: 2
+    widgets.tileBorderColor: root.inkA
+    widgets.tileDecor: "register"
+    widgets.accent: root.inkB
+    widgets.accentContent: root.darkPaper ? root.paper : root.overprint
+    widgets.accentText: root.darkPaper ? root.inkA : "#00737A"
+    widgets.iconShape: "circle"
     palette.scheme: root.darkPaper ? ({
             "m3background": root.paper,
             "m3onBackground": root.text,

@@ -42,8 +42,8 @@ AbstractBackgroundWidget {
         property string label: ""
         property bool running: false
         property int shape: MaterialShape.Shape.Cookie12Sided
-        property color bgColor: Appearance.colors.colPrimaryContainer
-        property color shapeColor: Appearance.colors.colPrimary
+        property color bgColor: WidgetTheme.card
+        property color shapeColor: WidgetTheme.icon
         property var onToggle: () => {}
         property var onReset: () => {}
         default property alias extraContent: extraSlot.data
@@ -51,7 +51,7 @@ AbstractBackgroundWidget {
         implicitWidth: root.cardWidth
         implicitHeight: root.cardHeight
         widget: root
-        color: timerCard.bgColor
+        color: WidgetTheme.panes ? "transparent" : timerCard.bgColor
 
         MouseArea {
             anchors.fill: parent
@@ -75,10 +75,10 @@ AbstractBackgroundWidget {
                     Layout.fillWidth: true
                 }
 
-                MaterialShapeWrappedMaterialSymbol {
+                StyleIcon {
                     shape: timerCard.shape
                     color: timerCard.shapeColor
-                    colSymbol: Appearance.colors.colOnPrimary
+                    colSymbol: WidgetTheme.iconContent
                     text: timerCard.running ? "pause" : timerCard.icon
                     iconSize: 18
                     fill: 1
@@ -109,14 +109,14 @@ AbstractBackgroundWidget {
                     font.features: ({
                             "tnum": 1
                         })
-                    color: Appearance.colors.colOnPrimaryContainer
+                    color: WidgetTheme.cardText
                 }
 
                 StyledText {
                     text: timerCard.label
                     font.pixelSize: Appearance.font.pixelSize.small
-                    color: Appearance.colors.colOnPrimaryContainer
-                    opacity: 0.6
+                    color: WidgetTheme.cardText
+                    opacity: WidgetTheme.weak(0.6)
                 }
             }
 
@@ -129,11 +129,20 @@ AbstractBackgroundWidget {
         }
     }
 
+    Loader {
+        active: WidgetTheme.panes
+        sourceComponent: MainelPaneGroup {
+            target: row
+            columns: row.columns
+            rows: row.rows
+        }
+    }
+
     Grid {
         id: row
         columns: root.isVertical ? 1 : 3
         rows: root.isVertical ? 3 : 1
-        spacing: root.cardSpacing
+        spacing: WidgetTheme.panes ? WidgetTheme.gap(root.cardSpacing) : root.cardSpacing
 
         Behavior on columns {
             NumberAnimation {
@@ -147,8 +156,8 @@ AbstractBackgroundWidget {
             value: TimerService.formatSeconds(TimerService.pomodoroSecondsLeft)
             label: TimerService.pomodoroBreak ? Translation.tr("Break") : Translation.tr("Focus")
             running: TimerService.pomodoroRunning
-            bgColor: Appearance.colors.colTertiaryContainer
-            shapeColor: Appearance.colors.colTertiary
+            bgColor: WidgetTheme.card3
+            shapeColor: WidgetTheme.icon3
             shape: MaterialShape.Shape.Flower
             onToggle: () => TimerService.togglePomodoro()
             onReset: () => TimerService.resetPomodoro()
@@ -160,8 +169,8 @@ AbstractBackgroundWidget {
             label: Translation.tr("Stopwatch")
             running: TimerService.stopwatchRunning
             shape: MaterialShape.Shape.Sunny
-            bgColor: Appearance.colors.colSecondaryContainer
-            shapeColor: Appearance.colors.colSecondary
+            bgColor: WidgetTheme.card2
+            shapeColor: WidgetTheme.icon2
             onToggle: () => TimerService.toggleStopwatch()
             onReset: () => TimerService.stopwatchReset()
         }
@@ -181,19 +190,19 @@ AbstractBackgroundWidget {
 
                 Repeater {
                     model: [1, 5]
-                    delegate: Rectangle {
+                    delegate: StyleTile {
                         required property int modelData
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        radius: Appearance.rounding.full
-                        color: ColorUtils.transparentize(Appearance.colors.colOnTertiaryContainer, 0.85)
+                        stockRadius: Appearance.rounding.full
+                        stockColor: ColorUtils.transparentize(Appearance.colors.colOnTertiaryContainer, 0.85)
 
                         StyledText {
                             anchors.centerIn: parent
                             text: "+" + modelData + "m"
                             font.pixelSize: Appearance.font.pixelSize.smallest
                             font.weight: Font.DemiBold
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: WidgetTheme.cardText
                         }
 
                         MouseArea {

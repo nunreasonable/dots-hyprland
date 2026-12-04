@@ -48,7 +48,7 @@ AbstractBackgroundWidget {
                 MaterialSymbol {
                     text: "format_quote"
                     iconSize: Appearance.font.pixelSize.huge
-                    color: Appearance.colors.colPrimary
+                    color: WidgetTheme.accentText
                 }
 
                 Item {
@@ -58,7 +58,10 @@ AbstractBackgroundWidget {
                 RippleButtonWithIcon {
                     materialIcon: "refresh"
                     mainText: Translation.tr("Next quote")
-                    buttonRadius: Appearance.rounding.small
+                    buttonRadius: WidgetTheme.tileRadius(Appearance.rounding.small)
+                    colBackground: WidgetTheme.styled ? WidgetTheme.tile : Appearance.colors.colLayer2
+                    colBackgroundHover: WidgetTheme.styled ? WidgetTheme.cardHover : Appearance.colors.colLayer1Hover
+                    colText: WidgetTheme.styled ? WidgetTheme.tileText : Appearance.colors.colOnSecondaryContainer
                     onClicked: root.nextQuote()
                 }
             }
@@ -67,7 +70,7 @@ AbstractBackgroundWidget {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
                 text: "“" + Translation.tr(root.currentQuote.text) + "”"
-                color: Appearance.colors.colOnPrimaryContainer
+                color: WidgetTheme.cardText
                 font.pixelSize: Appearance.font.pixelSize.normal
             }
 
@@ -75,7 +78,7 @@ AbstractBackgroundWidget {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignRight
                 text: "— " + Translation.tr(root.currentQuote.author)
-                color: Appearance.colors.colPrimary
+                color: WidgetTheme.accentText
                 font.pixelSize: Appearance.font.pixelSize.small
                 font.weight: Font.Medium
             }
