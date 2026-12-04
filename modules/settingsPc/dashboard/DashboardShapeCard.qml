@@ -34,8 +34,8 @@ DashboardCard {
 
             width: root.tileSize
             height: root.tileSize
-            radius: 14
-            color: selected ? Appearance.colors.colPrimary : Qt.rgba(1, 1, 1, 0.1)
+            radius: DashboardLook.radius(14)
+            color: selected ? DashboardLook.selected(Appearance.colors.colPrimary) : DashboardLook.veil(Qt.rgba(1, 1, 1, 0.1), 0.1)
 
             Behavior on color {
                 ColorAnimation { duration: 150 }
@@ -45,7 +45,7 @@ DashboardCard {
                 anchors.centerIn: parent
                 implicitSize: 26
                 shape: ShapeUtils.getShape(tile.modelData)
-                color: tile.selected ? Appearance.colors.colOnPrimary : Appearance.colors.colPrimary
+                color: tile.selected ? DashboardLook.onSelected(Appearance.colors.colOnPrimary) : DashboardLook.ink(Appearance.colors.colPrimary)
             }
 
             MouseArea {
@@ -68,14 +68,14 @@ DashboardCard {
             Layout.fillWidth: true
             spacing: 12
 
-            MaterialShapeWrappedMaterialSymbol {
+            DashboardIcon {
                 shape: root.tileShape
                 text: root.icon
                 iconSize: 24
                 fill: 1
                 padding: 10
-                color: Appearance.colors.colPrimary
-                colSymbol: Appearance.colors.colOnPrimary
+                color: DashboardLook.iconFill(Appearance.colors.colPrimary)
+                colSymbol: DashboardLook.iconInk(Appearance.colors.colOnPrimary)
             }
 
             StyledText {

@@ -109,15 +109,15 @@ Item {
         Rectangle {
             implicitWidth: 30
             implicitHeight: 30
-            radius: 10
-            color: tile.accent
+            radius: DashboardLook.iconRadius(10, width)
+            color: DashboardLook.iconFill(tile.accent)
 
             MaterialSymbol {
                 anchors.centerIn: parent
                 text: tile.icon
                 iconSize: 18
                 fill: 1
-                color: tile.onAccent
+                color: DashboardLook.iconInk(tile.onAccent)
             }
         }
 
@@ -128,7 +128,7 @@ Item {
             StyledText {
                 text: tile.label
                 font.pixelSize: 10
-                color: Appearance.colors.colSubtext
+                color: DashboardLook.subtext(Appearance.colors.colSubtext)
             }
             StyledText {
                 Layout.fillWidth: true
@@ -155,7 +155,7 @@ Item {
                 StyledText {
                     text: root.greeting
                     font.pixelSize: Appearance.font.pixelSize.larger
-                    color: Appearance.colors.colSubtext
+                    color: DashboardLook.subtext(Appearance.colors.colSubtext)
                 }
 
                 StyledText {
@@ -190,8 +190,8 @@ Item {
                             implicitSize: 48
                             lineWidth: 5
                             value: modelData.ratio
-                            colPrimary: modelData.accent
-                            colSecondary: Appearance.colors.colSecondaryContainer
+                            colPrimary: DashboardLook.ink(modelData.accent)
+                            colSecondary: DashboardLook.veil(Appearance.colors.colSecondaryContainer, 0.2)
                         }
 
                         MaterialSymbol {
@@ -199,7 +199,7 @@ Item {
                             text: modelData.icon
                             iconSize: 20
                             fill: 1
-                            color: modelData.accent
+                            color: DashboardLook.ink(modelData.accent)
                         }
                     }
 
@@ -207,15 +207,22 @@ Item {
                         spacing: 0
 
                         StyledText {
+                            visible: !DashboardLook.device
                             text: Math.round(modelData.ratio * 100) + "%"
                             font.pixelSize: 30
                             font.weight: Font.Light
                             color: Appearance.colors.colOnLayer0
                         }
+                        AparelhoLcd {
+                            visible: DashboardLook.device
+                            text: String(Math.round(modelData.ratio * 100))
+                            minDigits: 3
+                            pixelSize: 20
+                        }
                         StyledText {
                             text: modelData.label
                             font.pixelSize: Appearance.font.pixelSize.smaller
-                            color: Appearance.colors.colSubtext
+                            color: DashboardLook.subtext(Appearance.colors.colSubtext)
                         }
                     }
                 }
@@ -226,12 +233,12 @@ Item {
             id: homeGrid
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: 12
+            spacing: DashboardLook.gap(12)
 
             ColumnLayout {
                 Layout.fillHeight: true
-                Layout.preferredWidth: (homeGrid.width - 24) / 3
-                spacing: 12
+                Layout.preferredWidth: (homeGrid.width - homeGrid.spacing * 2) / 3
+                spacing: homeGrid.spacing
 
                 DashboardCard {
                     id: userCard
@@ -239,6 +246,7 @@ Item {
                     Layout.fillHeight: true
                     Layout.minimumHeight: 100
                     tint: Appearance.colors.colPrimaryContainer
+                    outer: 1
                     pager: root.pager
                     staggerMs: root.staggerMs
                     animIndex: 0
@@ -252,7 +260,10 @@ Item {
                             maskSource: Rectangle {
                                 width: userCard.width
                                 height: userCard.height
-                                radius: userCard.cardRadius
+                                topLeftRadius: userCard.topLeftRadius
+                                topRightRadius: userCard.topRightRadius
+                                bottomLeftRadius: userCard.bottomLeftRadius
+                                bottomRightRadius: userCard.bottomRightRadius
                             }
                         }
 
@@ -273,6 +284,7 @@ Item {
                             radius: 0
                             iconSize: 120
                             iconColor: Appearance.colors.colOnPrimaryContainer
+                            color: DashboardLook.styled && !imageReady ? "transparent" : imageReady ? Appearance.colors.colLayer1 : Appearance.colors.colPrimaryContainer
                         }
 
                         Item {
@@ -344,7 +356,7 @@ Item {
                                             text: root.displayName
                                             font.pixelSize: Appearance.font.pixelSize.huge
                                             font.weight: Font.DemiBold
-                                            color: "white"
+                                            color: DashboardLook.styled && !avatarImage.imageReady ? Appearance.colors.colOnPrimaryContainer : "white"
                                             elide: Text.ElideRight
                                         }
                                         MaterialSymbol {
@@ -352,7 +364,7 @@ Item {
                                             text: "verified"
                                             fill: 1
                                             iconSize: Appearance.font.pixelSize.larger
-                                            color: "white"
+                                            color: DashboardLook.styled && !avatarImage.imageReady ? DashboardLook.ink("white") : "white"
                                         }
                                         Item { Layout.fillWidth: true }
                                     }
@@ -361,7 +373,7 @@ Item {
                                         visible: userCard.height >= 150
                                         text: root.accountLine
                                         font.pixelSize: Appearance.font.pixelSize.small
-                                        color: Qt.rgba(1, 1, 1, 0.75)
+                                        color: DashboardLook.styled && !avatarImage.imageReady ? Appearance.colors.colOnPrimaryContainer : Qt.rgba(1, 1, 1, 0.75)
                                         elide: Text.ElideRight
                                     }
                                 }
@@ -369,9 +381,9 @@ Item {
                                 RippleButton {
                                     implicitWidth: editRow.implicitWidth + 40
                                     implicitHeight: 38
-                                    buttonRadius: 19
-                                    colBackground: Appearance.colors.colPrimary
-                                    colBackgroundHover: Appearance.colors.colPrimaryHover
+                                    buttonRadius: DashboardLook.radius(19)
+                                    colBackground: DashboardLook.selected(Appearance.colors.colPrimary)
+                                    colBackgroundHover: DashboardLook.selected(Appearance.colors.colPrimaryHover)
                                     colRipple: Qt.rgba(0, 0, 0, 0.15)
                                     downAction: () => Qt.callLater(() => flip.flip())
                                     contentItem: Item {
@@ -383,12 +395,12 @@ Item {
                                                 text: Translation.tr("Edit")
                                                 font.pixelSize: Appearance.font.pixelSize.normal
                                                 font.weight: Font.Medium
-                                                color: Appearance.colors.colOnPrimary
+                                                color: DashboardLook.onSelected(Appearance.colors.colOnPrimary)
                                             }
                                             MaterialSymbol {
                                                 text: "edit"
                                                 iconSize: Appearance.font.pixelSize.larger
-                                                color: Appearance.colors.colOnPrimary
+                                                color: DashboardLook.onSelected(Appearance.colors.colOnPrimary)
                                             }
                                         }
                                     }
@@ -426,16 +438,16 @@ Item {
                                         RippleButton {
                                             implicitWidth: 36
                                             implicitHeight: 36
-                                            buttonRadius: 18
-                                            colBackground: Appearance.colors.colPrimary
-                                            colBackgroundHover: Appearance.colors.colPrimaryHover
+                                            buttonRadius: DashboardLook.radius(18)
+                                            colBackground: DashboardLook.action(Appearance.colors.colPrimary)
+                                            colBackgroundHover: DashboardLook.action(Appearance.colors.colPrimaryHover)
                                             downAction: () => Qt.callLater(() => flip.flip())
                                             contentItem: Item {
                                                 MaterialSymbol {
                                                     anchors.centerIn: parent
                                                     text: "check"
                                                     iconSize: 20
-                                                    color: Appearance.colors.colOnPrimary
+                                                    color: DashboardLook.onAction(Appearance.colors.colOnPrimary)
                                                 }
                                             }
                                         }
@@ -453,8 +465,8 @@ Item {
 
                                             Layout.fillWidth: true
                                             implicitHeight: 38
-                                            radius: 19
-                                            color: Qt.rgba(1, 1, 1, 0.1)
+                                            radius: DashboardLook.radius(19)
+                                            color: DashboardLook.veil(Qt.rgba(1, 1, 1, 0.1), 0.1)
                                             border.width: fieldInput.activeFocus ? 2 : 0
                                             border.color: Appearance.colors.colPrimary
 
@@ -613,6 +625,7 @@ Item {
                     Layout.preferredHeight: infoGrid.implicitHeight + 24
                     Layout.maximumHeight: infoGrid.implicitHeight + 24
                     tint: Appearance.colors.colLayer1
+                    outer: 4
                     pager: root.pager
                     staggerMs: root.staggerMs
                     animIndex: 1
@@ -667,13 +680,14 @@ Item {
 
             ColumnLayout {
                 Layout.fillHeight: true
-                Layout.preferredWidth: (homeGrid.width - 24) / 3
-                spacing: 12
+                Layout.preferredWidth: (homeGrid.width - homeGrid.spacing * 2) / 3
+                spacing: homeGrid.spacing
 
                 DashboardCard {
                     Layout.fillWidth: true
                     Layout.preferredHeight: Math.max(128, (homeGrid.height - 12) * 0.3)
                     tint: Appearance.colors.colTertiaryContainer
+                    outer: 0
                     pager: root.pager
                     staggerMs: root.staggerMs
                     animIndex: 2
@@ -693,9 +707,9 @@ Item {
                                 id: updatesRefresh
                                 implicitWidth: 52
                                 implicitHeight: 52
-                                buttonRadius: 18
-                                colBackground: Appearance.colors.colTertiary
-                                colBackgroundHover: Appearance.colors.colTertiary
+                                buttonRadius: DashboardLook.iconRadius(18, width)
+                                colBackground: DashboardLook.iconFill(Appearance.colors.colTertiary)
+                                colBackgroundHover: DashboardLook.iconFill(Appearance.colors.colTertiary)
                                 colRipple: Qt.rgba(1, 1, 1, 0.3)
                                 downAction: () => {
                                     Updates.refresh();
@@ -707,7 +721,7 @@ Item {
                                         text: updatesRefresh.hovered || Updates.checking ? "refresh" : Updates.count > 0 ? "system_update_alt" : "check_circle"
                                         iconSize: 28
                                         fill: 1
-                                        color: Appearance.colors.colOnTertiary
+                                        color: DashboardLook.iconInk(Appearance.colors.colOnTertiary)
                                     }
                                 }
                                 StyledToolTip {
@@ -746,9 +760,9 @@ Item {
                                 Layout.fillWidth: true
                                 Layout.preferredWidth: 1
                                 implicitHeight: 38
-                                buttonRadius: 19
-                                colBackground: Appearance.colors.colTertiary
-                                colBackgroundHover: Appearance.colors.colTertiary
+                                buttonRadius: DashboardLook.radius(19)
+                                colBackground: DashboardLook.action(Appearance.colors.colTertiary)
+                                colBackgroundHover: DashboardLook.action(Appearance.colors.colTertiary)
                                 colRipple: Qt.rgba(1, 1, 1, 0.3)
                                 downAction: () => root.runSystemUpdate()
                                 contentItem: Item {
@@ -759,14 +773,14 @@ Item {
                                         MaterialSymbol {
                                             text: "system_update_alt"
                                             iconSize: 18
-                                            color: Appearance.colors.colOnTertiary
+                                            color: DashboardLook.onAction(Appearance.colors.colOnTertiary)
                                         }
                                         StyledText {
                                             Layout.fillWidth: true
                                             elide: Text.ElideRight
                                             text: Translation.tr("Update system")
                                             font.weight: Font.Medium
-                                            color: Appearance.colors.colOnTertiary
+                                            color: DashboardLook.onAction(Appearance.colors.colOnTertiary)
                                         }
                                     }
                                 }
@@ -777,9 +791,9 @@ Item {
                                 Layout.preferredWidth: 1
                                 visible: Platform.isWindows && (root.shellUpdateReady || root.shellUpdating)
                                 implicitHeight: 38
-                                buttonRadius: 19
-                                colBackground: Qt.rgba(1, 1, 1, 0.12)
-                                colBackgroundHover: Qt.rgba(1, 1, 1, 0.22)
+                                buttonRadius: DashboardLook.radius(19)
+                                colBackground: DashboardLook.veil(Qt.rgba(1, 1, 1, 0.12), 0.12)
+                                colBackgroundHover: DashboardLook.veil(Qt.rgba(1, 1, 1, 0.22), 0.22)
                                 downAction: () => {
                                     if (!root.shellUpdating) root.runShellUpdate();
                                 }
@@ -816,6 +830,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     tint: Appearance.colors.colLayer1
+                    outer: 0
                     pager: root.pager
                     staggerMs: root.staggerMs
                     animIndex: 4
@@ -838,7 +853,7 @@ Item {
                                 StyledText {
                                     text: Translation.tr("Selected date")
                                     font.pixelSize: Appearance.font.pixelSize.smaller
-                                    color: Appearance.colors.colSubtext
+                                    color: DashboardLook.subtext(Appearance.colors.colSubtext)
                                 }
                                 StyledText {
                                     text: Qt.locale().toString(root.selectedDate, "ddd, d MMM")
@@ -854,7 +869,7 @@ Item {
                                 visible: !root.viewingCurrentMonth || !root.sameDay(root.selectedDate, root.now)
                                 implicitHeight: 34
                                 horizontalPadding: 16
-                                buttonRadius: 17
+                                buttonRadius: DashboardLook.radius(17)
                                 colBackground: Appearance.colors.colPrimaryContainer
                                 colBackgroundHover: Appearance.colors.colPrimaryContainer
                                 downAction: () => {
@@ -903,7 +918,7 @@ Item {
 
                                     implicitWidth: 36
                                     implicitHeight: 36
-                                    buttonRadius: 18
+                                    buttonRadius: DashboardLook.radius(18)
                                     colBackground: "transparent"
                                     colBackgroundHover: Appearance.colors.colLayer1Hover
                                     colRipple: Appearance.colors.colLayer1Active
@@ -939,7 +954,7 @@ Item {
                                     text: Qt.locale().dayName((root.firstDay + index) % 7, Locale.ShortFormat).charAt(0).toUpperCase()
                                     font.pixelSize: Appearance.font.pixelSize.small
                                     font.weight: Font.Medium
-                                    color: Appearance.colors.colSubtext
+                                    color: DashboardLook.subtext(Appearance.colors.colSubtext)
                                 }
                             }
 
@@ -964,13 +979,13 @@ Item {
                                         anchors.centerIn: parent
                                         width: Math.min(parent.width, parent.height, 38)
                                         height: width
-                                        radius: width / 2
+                                        radius: DashboardLook.styled && WidgetTheme.iconShape !== "circle" ? WidgetTheme.tileRadius(0) : width / 2
                                         visible: dayCell.inMonth
-                                        color: dayCell.isSelected ? Appearance.colors.colPrimary
+                                        color: dayCell.isSelected ? DashboardLook.selected(Appearance.colors.colPrimary)
                                             : dayMouse.containsMouse ? Appearance.colors.colLayer1Hover
                                             : "transparent"
                                         border.width: dayCell.isToday && !dayCell.isSelected ? 1.5 : 0
-                                        border.color: Appearance.colors.colPrimary
+                                        border.color: DashboardLook.ink(Appearance.colors.colPrimary)
 
                                         Behavior on color {
                                             ColorAnimation { duration: 150 }
@@ -979,11 +994,12 @@ Item {
                                         StyledText {
                                             anchors.centerIn: parent
                                             text: dayCell.cellDate.getDate()
+                                            font.family: DashboardLook.device ? Appearance.font.family.main : defaultFont
                                             font.pixelSize: Appearance.font.pixelSize.small
                                             font.weight: dayCell.isSelected || dayCell.isToday ? Font.Bold : Font.Normal
-                                            color: dayCell.isSelected ? Appearance.colors.colOnPrimary
-                                                : dayCell.isToday ? Appearance.colors.colPrimary
-                                                : dayCell.isWeekend ? Appearance.colors.colTertiary
+                                            color: dayCell.isSelected ? DashboardLook.onSelected(Appearance.colors.colOnPrimary)
+                                                : dayCell.isToday ? DashboardLook.ink(Appearance.colors.colPrimary)
+                                                : dayCell.isWeekend ? (DashboardLook.styled ? DashboardLook.subtext(Appearance.colors.colSubtext) : Appearance.colors.colTertiary)
                                                 : Appearance.colors.colOnLayer1
                                         }
                                     }
@@ -1005,8 +1021,8 @@ Item {
 
             ColumnLayout {
                 Layout.fillHeight: true
-                Layout.preferredWidth: (homeGrid.width - 24) / 3
-                spacing: 12
+                Layout.preferredWidth: (homeGrid.width - homeGrid.spacing * 2) / 3
+                spacing: homeGrid.spacing
 
                 DashboardCard {
                     id: clockCard
@@ -1014,6 +1030,7 @@ Item {
                     Layout.fillHeight: true
                     Layout.minimumHeight: 180
                     tint: Appearance.colors.colPrimaryContainer
+                    outer: 2
                     pager: root.pager
                     staggerMs: root.staggerMs
                     animIndex: 3
@@ -1027,12 +1044,16 @@ Item {
                             maskSource: Rectangle {
                                 width: clockCard.width
                                 height: clockCard.height
-                                radius: clockCard.cardRadius
+                                topLeftRadius: clockCard.topLeftRadius
+                                topRightRadius: clockCard.topRightRadius
+                                bottomLeftRadius: clockCard.bottomLeftRadius
+                                bottomRightRadius: clockCard.bottomRightRadius
                             }
                         }
 
                         MaterialShape {
                             id: sunShape
+                            visible: !DashboardLook.styled
                             shape: MaterialShape.Shape.Sunny
                             implicitSize: Math.min(clockCard.height * 0.95, 210)
                             color: Appearance.colors.colPrimary
@@ -1040,6 +1061,39 @@ Item {
                             anchors.rightMargin: -sunShape.implicitSize * 0.35
                             anchors.top: parent.top
                             anchors.topMargin: -sunShape.implicitSize * 0.15
+                        }
+
+                        Loader {
+                            readonly property real size: sunShape.implicitSize * 0.62
+                            active: DashboardLook.styled && WidgetTheme.iconShape !== "glyph" && !DashboardLook.device
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            anchors.rightMargin: -size * 0.3
+                            anchors.topMargin: -size * 0.3
+                            width: size
+                            height: size
+                            sourceComponent: WidgetTheme.tileDecor === "dither" ? ditherSun : WidgetTheme.tileDecor === "tone" ? toneSun : plainSun
+
+                            Component {
+                                id: plainSun
+                                Rectangle {
+                                    radius: WidgetTheme.iconShape === "circle" ? width / 2 : DashboardLook.paneOuter
+                                    color: WidgetTheme.accent
+                                    gradient: DashboardLook.panes ? MainelTheme.jadeGradient : null
+                                }
+                            }
+
+                            Component {
+                                id: ditherSun
+                                TintaDitherTile {}
+                            }
+
+                            Component {
+                                id: toneSun
+                                QuadrinhoTone {
+                                    density: 60
+                                }
+                            }
                         }
 
                         ColumnLayout {
@@ -1055,10 +1109,18 @@ Item {
                                 text: Qt.locale().toString(DateTime.clock.date, "dddd MMMM d")
                                 font.pixelSize: Appearance.font.pixelSize.normal
                                 font.weight: Font.Medium
-                                color: Appearance.colors.colPrimary
+                                color: DashboardLook.ink(Appearance.colors.colPrimary)
+                            }
+
+                            AparelhoLcd {
+                                visible: DashboardLook.device
+                                Layout.topMargin: 6
+                                text: DateTime.use12HourFormat ? DateTime.time.replace(/\s*[ap]\.?\s?m\.?\s*$/i, "") : DateTime.time
+                                pixelSize: 40
                             }
 
                             StyledText {
+                                visible: !DashboardLook.device
                                 text: DateTime.use12HourFormat ? DateTime.time.replace(/\s*[ap]\.?\s?m\.?\s*$/i, "") : DateTime.time
                                 color: Appearance.colors.colOnPrimaryContainer
                                 font {
@@ -1074,11 +1136,11 @@ Item {
 
                             StyledText {
                                 Layout.topMargin: -10
-                                visible: DateTime.use12HourFormat
+                                visible: DateTime.use12HourFormat && !DashboardLook.device
                                 text: Qt.locale().toString(DateTime.clock.date, "AP")
                                 font.pixelSize: Appearance.font.pixelSize.normal
                                 font.weight: Font.Medium
-                                color: Appearance.colors.colPrimary
+                                color: DashboardLook.ink(Appearance.colors.colPrimary)
                             }
                         }
 
@@ -1109,13 +1171,13 @@ Item {
                                     text: Icons.getWeatherIcon(Weather.data.wCode) ?? "cloud"
                                     iconSize: 30
                                     fill: 1
-                                    color: Appearance.colors.colPrimary
+                                    color: DashboardLook.ink(Appearance.colors.colPrimary)
                                 }
                                 StyledText {
                                     text: Weather.data.temp || "--"
                                     font.pixelSize: 28
                                     font.weight: Font.DemiBold
-                                    color: Appearance.colors.colPrimary
+                                    color: DashboardLook.ink(Appearance.colors.colPrimary)
                                 }
                             }
                         }
@@ -1131,6 +1193,7 @@ Item {
                     Layout.preferredHeight: tasksContent.implicitHeight + 28
                     Layout.maximumHeight: tasksContent.implicitHeight + 28
                     tint: Appearance.colors.colSecondaryContainer
+                    outer: 8
                     pager: root.pager
                     staggerMs: root.staggerMs
                     animIndex: 4
@@ -1147,14 +1210,14 @@ Item {
                             Layout.fillWidth: true
                             spacing: 12
 
-                            MaterialShapeWrappedMaterialSymbol {
+                            DashboardIcon {
                                 shape: MaterialShape.Shape.Clover4Leaf
                                 text: root.pendingTasks === 0 && Todo.list.length > 0 ? "celebration" : "checklist"
                                 iconSize: 26
                                 fill: 1
                                 padding: 11
-                                color: Appearance.colors.colSecondary
-                                colSymbol: Appearance.colors.colOnSecondary
+                                color: DashboardLook.styled ? WidgetTheme.icon : Appearance.colors.colSecondary
+                                colSymbol: DashboardLook.styled ? WidgetTheme.iconContent : Appearance.colors.colOnSecondary
                             }
 
                             ColumnLayout {
@@ -1188,9 +1251,9 @@ Item {
                             RippleButton {
                                 implicitWidth: 32
                                 implicitHeight: 32
-                                buttonRadius: 16
-                                colBackground: Appearance.colors.colPrimary
-                                colBackgroundHover: Appearance.colors.colPrimaryHover
+                                buttonRadius: DashboardLook.radius(16)
+                                colBackground: DashboardLook.action(Appearance.colors.colPrimary)
+                                colBackgroundHover: DashboardLook.action(Appearance.colors.colPrimaryHover)
                                 colRipple: Appearance.colors.colPrimaryActive
                                 downAction: () => Qt.callLater(() => tasksCard.adding = true)
                                 contentItem: Item {
@@ -1198,7 +1261,7 @@ Item {
                                         anchors.centerIn: parent
                                         text: "add"
                                         iconSize: 20
-                                        color: Appearance.colors.colOnPrimary
+                                        color: DashboardLook.onAction(Appearance.colors.colOnPrimary)
                                     }
                                 }
                             }
@@ -1207,13 +1270,13 @@ Item {
                         Rectangle {
                             Layout.fillWidth: true
                             implicitHeight: 8
-                            radius: 4
-                            color: Qt.rgba(1, 1, 1, 0.12)
+                            radius: DashboardLook.radius(4)
+                            color: DashboardLook.veil(Qt.rgba(1, 1, 1, 0.12), 0.15)
 
                             Rectangle {
                                 height: parent.height
-                                radius: 4
-                                color: Appearance.colors.colSecondary
+                                radius: DashboardLook.radius(4)
+                                color: DashboardLook.ink(Appearance.colors.colSecondary)
                                 width: Todo.list.length === 0 ? 0 : parent.width * (Todo.list.length - root.pendingTasks) / Todo.list.length
 
                                 Behavior on width {
@@ -1238,9 +1301,9 @@ Item {
 
                                 width: ListView.view.width
                                 implicitHeight: 40
-                                buttonRadius: 20
-                                colBackground: Qt.rgba(1, 1, 1, modelData.done ? 0.05 : 0.1)
-                                colBackgroundHover: Qt.rgba(1, 1, 1, 0.18)
+                                buttonRadius: DashboardLook.radius(20)
+                                colBackground: DashboardLook.veil(Qt.rgba(1, 1, 1, modelData.done ? 0.05 : 0.1), modelData.done ? 0.05 : 0.1)
+                                colBackgroundHover: DashboardLook.veil(Qt.rgba(1, 1, 1, 0.18), 0.18)
                                 colRipple: Qt.rgba(1, 1, 1, 0.3)
                                 downAction: () => {
                                     const index = modelData.origIndex;
@@ -1261,8 +1324,8 @@ Item {
                                         Layout.leftMargin: 4
                                         implicitWidth: 24
                                         implicitHeight: 24
-                                        radius: 12
-                                        color: modelData.done ? Appearance.colors.colSecondary : "transparent"
+                                        radius: DashboardLook.iconRadius(12, width)
+                                        color: modelData.done ? DashboardLook.iconFill(Appearance.colors.colSecondary) : "transparent"
                                         border.width: modelData.done ? 0 : 2
                                         border.color: Appearance.colors.colOnSecondaryContainer
 
@@ -1271,7 +1334,7 @@ Item {
                                             visible: modelData.done
                                             text: "check"
                                             iconSize: 16
-                                            color: Appearance.colors.colOnSecondary
+                                            color: DashboardLook.iconInk(Appearance.colors.colOnSecondary)
                                         }
                                     }
                                     StyledText {
@@ -1286,7 +1349,7 @@ Item {
                                     RippleButton {
                                         implicitWidth: 28
                                         implicitHeight: 28
-                                        buttonRadius: 14
+                                        buttonRadius: DashboardLook.radius(14)
                                         Layout.rightMargin: 6
                                         colBackground: "transparent"
                                         colBackgroundHover: Qt.rgba(1, 1, 1, 0.2)
@@ -1349,7 +1412,7 @@ Item {
                             anchors.margins: 14
                             implicitHeight: addColumn.implicitHeight
                             height: implicitHeight
-                            radius: Appearance.rounding.normal
+                            radius: DashboardLook.radius(Appearance.rounding.normal)
                             color: Appearance.m3colors.m3surfaceContainerHigh
 
                             ColumnLayout {

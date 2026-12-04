@@ -7,6 +7,7 @@ import qs
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.modules.common.functions
 
 Item {
     id: root
@@ -37,14 +38,15 @@ Item {
         readonly property var blended: mediaState.blendedColors
         readonly property bool media: root.mediaVisible && root.pendingPage === root.mediaPage
 
-        readonly property color surface: media ? blended.colLayer1 : Appearance.colors.colLayer1
+        readonly property color surface: media ? blended.colLayer1 : DashboardLook.fill(Appearance.colors.colLayer1)
         readonly property color fgSurface: media ? blended.colOnLayer1 : Appearance.colors.colOnLayer1
-        readonly property color subtext: media ? blended.colSubtext : Appearance.colors.colSubtext
+        readonly property color subtext: media ? blended.colSubtext : DashboardLook.subtext(Appearance.colors.colSubtext)
         readonly property color hover: media ? blended.colSecondaryContainerHover : Appearance.colors.colLayer1Hover
-        readonly property color accent: media ? blended.colPrimary : Appearance.colors.colPrimary
-        readonly property color accentHover: media ? blended.colPrimaryHover : Appearance.colors.colPrimaryHover
-        readonly property color accentActive: media ? blended.colPrimaryActive : Appearance.colors.colPrimaryActive
-        readonly property color fgAccent: media ? blended.colOnPrimary : Appearance.colors.colOnPrimary
+        readonly property bool styled: DashboardLook.styled && !media
+        readonly property color accent: media ? blended.colPrimary : DashboardLook.selected(Appearance.colors.colPrimary)
+        readonly property color accentHover: media ? blended.colPrimaryHover : styled ? ColorUtils.mix(accent, fgAccent, 0.9) : Appearance.colors.colPrimaryHover
+        readonly property color accentActive: media ? blended.colPrimaryActive : styled ? ColorUtils.mix(accent, fgAccent, 0.8) : Appearance.colors.colPrimaryActive
+        readonly property color fgAccent: media ? blended.colOnPrimary : DashboardLook.onSelected(Appearance.colors.colOnPrimary)
     }
 
     focus: true
@@ -189,7 +191,7 @@ Item {
 
     Timer {
         id: switchTimer
-        interval: (320 / Math.max(0.5, Config.options.settings.animationSpeed ?? 1)) + 6 * (root.staggerMs - 4)
+        interval: DashboardLook.styled ? DashboardLook.exitMs : (320 / Math.max(0.5, Config.options.settings.animationSpeed ?? 1)) + 6 * (root.staggerMs - 4)
         onTriggered: {
             root.currentPage = root.pendingPage;
             GlobalStates.dashboardPage = root.currentPage;
@@ -262,12 +264,21 @@ Item {
                 readonly property bool compact: root.searchOpen && searchRoom < 120
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                radius: height / 2
+                radius: DashboardLook.radius(height / 2)
                 color: ui.surface
-                border.width: 2
-                border.color: ui.accent
+                border.width: ui.styled ? DashboardLook.borderWidth : 2
+                border.color: ui.styled ? DashboardLook.borderColor : ui.accent
                 implicitHeight: 44
                 implicitWidth: compact ? 44 : fullWidth
+
+                DashboardDecor {
+                    under: true
+                    radius: distroPill.radius
+                }
+
+                DashboardDecor {
+                    radius: distroPill.radius
+                }
 
                 RowLayout {
                     id: distroPillRow
@@ -291,12 +302,20 @@ Item {
                 }
             }
 
+            DashboardFrame {
+                target: navToolbar
+                under: true
+                radius: navToolbar.radius
+            }
+
             Toolbar {
                 id: navToolbar
                 anchors.verticalCenter: parent.verticalCenter
                 x: Math.max(distroPill.width + 12, Math.min((headerBar.width - width) / 2, headerActions.x - width - 12))
                 colBackground: ui.surface
                 outerShadow: true
+                enableShadow: !DashboardLook.styled || StyleTheme.softShadow
+                radius: DashboardLook.radius(height / 2)
 
                 Repeater {
                     model: root.pageNames
@@ -308,7 +327,7 @@ Item {
 
                         implicitHeight: 38
                         implicitWidth: navContentRow.implicitWidth + 28
-                        buttonRadius: height / 2
+                        buttonRadius: DashboardLook.radius(height / 2)
                         toggled: root.pendingPage === index
                         onClicked: root.goToPage(index)
                         colBackgroundToggled: ui.accent
@@ -338,6 +357,11 @@ Item {
                 }
             }
 
+            DashboardFrame {
+                target: navToolbar
+                radius: navToolbar.radius
+            }
+
             RowLayout {
                 id: headerActions
                 readonly property real othersWidth: (root.windowControls ? 4 : 2) * 54
@@ -349,11 +373,15 @@ Item {
                     id: searchPill
                     implicitHeight: 44
                     implicitWidth: root.searchOpen ? Math.max(100, Math.min(220, distroPill.searchRoom + (distroPill.compact ? distroPill.fullWidth - 44 : 0))) : 44
-                    radius: height / 2
+                    radius: DashboardLook.radius(height / 2)
                     color: ui.surface
-                    border.width: searchInput.activeFocus ? 2 : 0
-                    border.color: ui.accent
-                    clip: true
+                    border.width: searchInput.activeFocus ? 2 : ui.styled ? DashboardLook.borderWidth : 0
+                    border.color: searchInput.activeFocus || !ui.styled ? ui.accent : DashboardLook.borderColor
+                    clip: !ui.styled
+
+                    DashboardDecor {
+                        radius: searchPill.radius
+                    }
 
                     Behavior on implicitWidth {
                         NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
@@ -365,7 +393,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         implicitWidth: 44
                         implicitHeight: 44
-                        buttonRadius: 22
+                        buttonRadius: DashboardLook.radius(22)
                         colBackground: "transparent"
                         onClicked: root.searchOpen ? root.closeSearch() : root.openSearch()
                         contentItem: Item {
@@ -417,10 +445,18 @@ Item {
                 RippleButton {
                     implicitWidth: 44
                     implicitHeight: 44
-                    buttonRadius: height / 2
+                    buttonRadius: DashboardLook.radius(height / 2)
                     colBackground: ui.surface
                     colBackgroundHover: ui.hover
                     onClicked: GlobalStates.sidebarRightOpen = !GlobalStates.sidebarRightOpen
+
+                    DashboardFrame {
+                        target: parent
+                        x: 0
+                        y: 0
+                        radius: parent.buttonRadius
+                    }
+
                     contentItem: Item {
                         MaterialSymbol {
                             anchors.centerIn: parent
@@ -462,9 +498,17 @@ Item {
 
                         implicitWidth: 44
                         implicitHeight: 44
-                        buttonRadius: height / 2
+                        buttonRadius: DashboardLook.radius(height / 2)
                         colBackground: ui.surface
                         colBackgroundHover: ui.hover
+
+                        DashboardFrame {
+                            target: parent
+                            x: 0
+                            y: 0
+                            radius: parent.buttonRadius
+                        }
+
                         onClicked: {
                             const backingWindow = root.Window.window;
                             if (!backingWindow)

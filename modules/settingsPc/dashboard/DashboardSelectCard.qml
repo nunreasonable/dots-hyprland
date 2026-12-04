@@ -25,14 +25,14 @@ DashboardCard {
             Layout.fillWidth: true
             spacing: 12
 
-            MaterialShapeWrappedMaterialSymbol {
+            DashboardIcon {
                 shape: root.tileShape
                 text: root.icon
                 iconSize: 24
                 fill: 1
                 padding: 10
-                color: Appearance.colors.colTertiary
-                colSymbol: Appearance.colors.colOnTertiary
+                color: DashboardLook.iconFill(Appearance.colors.colTertiary)
+                colSymbol: DashboardLook.iconInk(Appearance.colors.colOnTertiary)
             }
 
             StyledText {
@@ -49,10 +49,10 @@ DashboardCard {
                 enabled: root.control?.canReset?.() ?? true
                 implicitWidth: 36
                 implicitHeight: 36
-                buttonRadius: 18
-                colBackground: Qt.rgba(1, 1, 1, 0.12)
-                colBackgroundHover: Qt.rgba(1, 1, 1, 0.22)
-                colRipple: Qt.rgba(1, 1, 1, 0.3)
+                buttonRadius: DashboardLook.radius(18)
+                colBackground: DashboardLook.veil(Qt.rgba(1, 1, 1, 0.12), 0.12)
+                colBackgroundHover: DashboardLook.veil(Qt.rgba(1, 1, 1, 0.22), 0.22)
+                colRipple: DashboardLook.veil(Qt.rgba(1, 1, 1, 0.3), 0.3)
                 opacity: enabled ? 1 : 0.4
                 downAction: () => Qt.callLater(() => root.control.reset())
 
@@ -85,10 +85,10 @@ DashboardCard {
                     Layout.preferredWidth: implicitWidth
                     implicitHeight: 44
                     horizontalPadding: 20
-                    buttonRadius: 22
-                    colBackground: selected ? Appearance.colors.colTertiary : Qt.rgba(1, 1, 1, 0.12)
-                    colBackgroundHover: selected ? Appearance.colors.colTertiary : Qt.rgba(1, 1, 1, 0.22)
-                    colRipple: Qt.rgba(1, 1, 1, 0.3)
+                    buttonRadius: DashboardLook.radius(22)
+                    colBackground: selected ? DashboardLook.selected(Appearance.colors.colTertiary) : DashboardLook.veil(Qt.rgba(1, 1, 1, 0.12), 0.12)
+                    colBackgroundHover: selected ? DashboardLook.selected(Appearance.colors.colTertiary) : DashboardLook.veil(Qt.rgba(1, 1, 1, 0.22), 0.22)
+                    colRipple: DashboardLook.veil(Qt.rgba(1, 1, 1, 0.3), 0.3)
                     downAction: () => {
                         const value = modelData.value;
                         Qt.callLater(() => root.control.set(value));
@@ -110,7 +110,7 @@ DashboardCard {
                                 text: option.modelData.icon ?? ""
                                 iconSize: 18
                                 fill: option.selected ? 1 : 0
-                                color: option.selected ? Appearance.colors.colOnTertiary : Appearance.colors.colOnTertiaryContainer
+                                color: option.selected ? DashboardLook.onSelected(Appearance.colors.colOnTertiary) : Appearance.colors.colOnTertiaryContainer
                             }
                             StyledText {
                                 id: optionLabel
@@ -120,7 +120,7 @@ DashboardCard {
                                 text: option.modelData.displayName
                                 font.pixelSize: Appearance.font.pixelSize.small
                                 font.weight: Font.Medium
-                                color: option.selected ? Appearance.colors.colOnTertiary : Appearance.colors.colOnTertiaryContainer
+                                color: option.selected ? DashboardLook.onSelected(Appearance.colors.colOnTertiary) : Appearance.colors.colOnTertiaryContainer
                             }
                         }
                     }

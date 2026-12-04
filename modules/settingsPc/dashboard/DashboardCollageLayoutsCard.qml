@@ -51,14 +51,14 @@ DashboardCard {
             Layout.fillWidth: true
             spacing: 12
 
-            MaterialShapeWrappedMaterialSymbol {
+            DashboardIcon {
                 shape: root.tileShape
                 text: root.icon
                 iconSize: 22
                 fill: 1
                 padding: 9
-                color: Appearance.colors.colTertiary
-                colSymbol: Appearance.colors.colOnTertiary
+                color: DashboardLook.iconFill(Appearance.colors.colTertiary)
+                colSymbol: DashboardLook.iconInk(Appearance.colors.colOnTertiary)
             }
 
             StyledText {
@@ -76,10 +76,10 @@ DashboardCard {
                 opacity: enabled ? 1 : 0.5
                 implicitHeight: 36
                 horizontalPadding: 16
-                buttonRadius: 18
-                colBackground: Appearance.colors.colTertiary
-                colBackgroundHover: Appearance.colors.colTertiary
-                colRipple: Qt.rgba(1, 1, 1, 0.3)
+                buttonRadius: DashboardLook.radius(18)
+                colBackground: DashboardLook.selected(Appearance.colors.colTertiary)
+                colBackgroundHover: DashboardLook.selected(Appearance.colors.colTertiary)
+                colRipple: DashboardLook.veil(Qt.rgba(1, 1, 1, 0.3), 0.3)
                 downAction: () => Qt.callLater(() => Collage.reset())
 
                 contentItem: RowLayout {
@@ -121,8 +121,8 @@ DashboardCard {
 
                         width: root.thumbWidth
                         height: root.thumbHeight
-                        radius: 10
-                        color: selected ? Appearance.colors.colTertiary : Qt.rgba(1, 1, 1, 0.12)
+                        radius: DashboardLook.radius(10)
+                        color: selected ? DashboardLook.selected(Appearance.colors.colTertiary) : DashboardLook.veil(Qt.rgba(1, 1, 1, 0.12), 0.12)
 
                         Behavior on color {
                             ColorAnimation { duration: 150 }
@@ -141,8 +141,8 @@ DashboardCard {
                                     y: modelData.y * parent.height + 1.5
                                     width: modelData.w * parent.width - 3
                                     height: modelData.h * parent.height - 3
-                                    radius: 4
-                                    color: thumb.selected ? Appearance.colors.colOnTertiary : Appearance.colors.colTertiary
+                                    radius: DashboardLook.radius(4)
+                                    color: thumb.selected ? DashboardLook.onSelected(Appearance.colors.colOnTertiary) : DashboardLook.styled ? Appearance.colors.colOnTertiaryContainer : Appearance.colors.colTertiary
                                     opacity: thumb.selected ? 0.9 : 0.7
                                 }
                             }

@@ -25,14 +25,14 @@ DashboardCard {
             Layout.fillWidth: true
             spacing: 12
 
-            MaterialShapeWrappedMaterialSymbol {
+            DashboardIcon {
                 shape: root.tileShape
                 text: root.icon
                 iconSize: 24
                 fill: 1
                 padding: 10
-                color: Appearance.colors.colTertiary
-                colSymbol: Appearance.colors.colOnTertiary
+                color: DashboardLook.iconFill(Appearance.colors.colTertiary)
+                colSymbol: DashboardLook.iconInk(Appearance.colors.colOnTertiary)
             }
 
             StyledText {

@@ -26,14 +26,14 @@ DashboardCard {
             Layout.fillWidth: true
             spacing: 12
 
-            MaterialShapeWrappedMaterialSymbol {
+            DashboardIcon {
                 shape: root.tileShape
                 text: root.icon
                 iconSize: 24
                 fill: 1
                 padding: 10
-                color: Appearance.colors.colPrimary
-                colSymbol: Appearance.colors.colOnPrimary
+                color: DashboardLook.iconFill(Appearance.colors.colPrimary)
+                colSymbol: DashboardLook.iconInk(Appearance.colors.colOnPrimary)
             }
 
             StyledText {
@@ -52,8 +52,8 @@ DashboardCard {
             Layout.fillWidth: true
             model: root.options
             textRole: "displayName"
-            colBackground: Qt.rgba(1, 1, 1, 0.14)
-            colBackgroundHover: Qt.rgba(1, 1, 1, 0.24)
+            colBackground: DashboardLook.veil(Qt.rgba(1, 1, 1, 0.14), 0.14)
+            colBackgroundHover: DashboardLook.veil(Qt.rgba(1, 1, 1, 0.24), 0.24)
             currentIndex: {
                 const index = root.options.findIndex(item => item.value === root.currentValue);
                 return index !== -1 ? index : 0;

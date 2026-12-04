@@ -95,12 +95,12 @@ Item {
             Layout.alignment: Qt.AlignHCenter
             text: "music_off"
             iconSize: Appearance.font.pixelSize.huge * 1.5
-            color: Appearance.colors.colSubtext
+            color: DashboardLook.subtext(Appearance.colors.colSubtext)
         }
         StyledText {
             Layout.alignment: Qt.AlignHCenter
             text: Translation.tr("Nothing is playing")
-            color: Appearance.colors.colSubtext
+            color: DashboardLook.subtext(Appearance.colors.colSubtext)
         }
     }
 
@@ -273,7 +273,7 @@ Item {
                         RippleButton {
                             implicitWidth: 40
                             implicitHeight: 40
-                            buttonRadius: 20
+                            buttonRadius: DashboardLook.radius(20)
                             toggled: root.hasShuffle && (root.player?.shuffle ?? false)
                             enabled: root.hasShuffle || root.canSeek
                             colBackground: "transparent"
@@ -300,7 +300,7 @@ Item {
                         RippleButton {
                             implicitWidth: 48
                             implicitHeight: 48
-                            buttonRadius: 24
+                            buttonRadius: DashboardLook.radius(24)
                             colBackground: "transparent"
                             colBackgroundHover: root.hoverColor
                             colRipple: root.activeColor
@@ -319,7 +319,7 @@ Item {
                         RippleButton {
                             implicitWidth: 64
                             implicitHeight: 64
-                            buttonRadius: root.media.playing ? Appearance.rounding.large : 32
+                            buttonRadius: DashboardLook.radius(root.media.playing ? Appearance.rounding.large : 32)
                             colBackground: root.colors.colPrimary
                             colBackgroundHover: root.colors.colPrimaryHover
                             colRipple: root.colors.colPrimaryActive
@@ -338,7 +338,7 @@ Item {
                         RippleButton {
                             implicitWidth: 48
                             implicitHeight: 48
-                            buttonRadius: 24
+                            buttonRadius: DashboardLook.radius(24)
                             colBackground: "transparent"
                             colBackgroundHover: root.hoverColor
                             colRipple: root.activeColor
@@ -359,7 +359,7 @@ Item {
                         RippleButton {
                             implicitWidth: 40
                             implicitHeight: 40
-                            buttonRadius: 20
+                            buttonRadius: DashboardLook.radius(20)
                             toggled: root.hasLoop && (root.player?.loopState ?? 0) !== 0
                             enabled: root.hasLoop || root.canSeek
                             colBackground: "transparent"

@@ -30,14 +30,14 @@ DashboardCard {
             Layout.fillWidth: true
             spacing: 12
 
-            MaterialShapeWrappedMaterialSymbol {
+            DashboardIcon {
                 shape: root.tileShape
                 text: root.icon
                 iconSize: 22
                 fill: 1
                 padding: 9
-                color: Appearance.colors.colSecondary
-                colSymbol: Appearance.colors.colOnSecondary
+                color: DashboardLook.iconFill(Appearance.colors.colSecondary)
+                colSymbol: DashboardLook.iconInk(Appearance.colors.colOnSecondary)
             }
 
             StyledText {
@@ -65,7 +65,7 @@ DashboardCard {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     Layout.minimumHeight: 70
-                    radius: Appearance.rounding.normal
+                    radius: DashboardLook.radius(Appearance.rounding.normal)
                     color: Qt.rgba(1, 1, 1, 0.12)
                     border.width: input.activeFocus ? 2 : 0
                     border.color: Appearance.colors.colSecondary
@@ -122,11 +122,11 @@ DashboardCard {
                 RippleButton {
                     Layout.fillWidth: true
                     implicitHeight: 44
-                    buttonRadius: 22
+                    buttonRadius: DashboardLook.radius(22)
                     enabled: input.text.trim() !== "" && !Webapps.busy
-                    colBackground: Appearance.colors.colPrimary
-                    colBackgroundHover: Appearance.colors.colPrimaryHover
-                    colRipple: Appearance.colors.colPrimaryActive
+                    colBackground: DashboardLook.selected(Appearance.colors.colPrimary)
+                    colBackgroundHover: DashboardLook.selected(Appearance.colors.colPrimaryHover)
+                    colRipple: DashboardLook.selected(Appearance.colors.colPrimaryActive)
                     downAction: () => root.submit()
                     contentItem: RowLayout {
                         spacing: 8
@@ -212,10 +212,10 @@ DashboardCard {
                         RippleButton {
                             implicitWidth: 36
                             implicitHeight: 36
-                            buttonRadius: 18
+                            buttonRadius: DashboardLook.radius(18)
                             colBackground: "transparent"
-                            colBackgroundHover: Qt.rgba(1, 1, 1, 0.12)
-                            colRipple: Qt.rgba(1, 1, 1, 0.2)
+                            colBackgroundHover: DashboardLook.veil(Qt.rgba(1, 1, 1, 0.12), 0.12)
+                            colRipple: DashboardLook.veil(Qt.rgba(1, 1, 1, 0.2), 0.2)
                             downAction: () => Webapps.open(row.modelData.id)
                             contentItem: MaterialSymbol {
                                 horizontalAlignment: Text.AlignHCenter
@@ -229,10 +229,10 @@ DashboardCard {
                         RippleButton {
                             implicitWidth: 36
                             implicitHeight: 36
-                            buttonRadius: 18
+                            buttonRadius: DashboardLook.radius(18)
                             colBackground: "transparent"
-                            colBackgroundHover: Qt.rgba(1, 1, 1, 0.12)
-                            colRipple: Qt.rgba(1, 1, 1, 0.2)
+                            colBackgroundHover: DashboardLook.veil(Qt.rgba(1, 1, 1, 0.12), 0.12)
+                            colRipple: DashboardLook.veil(Qt.rgba(1, 1, 1, 0.2), 0.2)
                             downAction: () => Webapps.remove(row.modelData.id)
                             contentItem: MaterialSymbol {
                                 horizontalAlignment: Text.AlignHCenter

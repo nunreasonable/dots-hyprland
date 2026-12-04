@@ -24,14 +24,14 @@ DashboardCard {
             Layout.fillWidth: true
             spacing: 12
 
-            MaterialShapeWrappedMaterialSymbol {
+            DashboardIcon {
                 shape: MaterialShape.Shape.Gem
                 text: "settings"
                 iconSize: 26
                 fill: 1
                 padding: 11
-                color: Appearance.colors.colPrimary
-                colSymbol: Appearance.colors.colOnPrimary
+                color: DashboardLook.iconFill(Appearance.colors.colPrimary)
+                colSymbol: DashboardLook.iconInk(Appearance.colors.colOnPrimary)
             }
 
             ColumnLayout {
@@ -55,7 +55,7 @@ DashboardCard {
                         text: Config.options.settings.style === "dashboard" ? Translation.tr("Animation speed") : Translation.tr("Choose how settings open")
                         elide: Text.ElideRight
                         font.pixelSize: Appearance.font.pixelSize.smaller
-                        color: Appearance.colors.colSubtext
+                        color: DashboardLook.subtext(Appearance.colors.colSubtext)
                     }
 
                     Row {
@@ -76,10 +76,10 @@ DashboardCard {
 
                                 implicitWidth: 36
                                 implicitHeight: 24
-                                buttonRadius: 12
-                                colBackground: picked ? Appearance.colors.colPrimary : Appearance.colors.colSecondaryContainer
-                                colBackgroundHover: picked ? Appearance.colors.colPrimaryHover : Appearance.colors.colSecondaryContainerHover
-                                colRipple: picked ? Appearance.colors.colPrimaryActive : Appearance.colors.colSecondaryContainerActive
+                                buttonRadius: DashboardLook.radius(12)
+                                colBackground: picked ? DashboardLook.selected(Appearance.colors.colPrimary) : DashboardLook.chip(Appearance.colors.colSecondaryContainer)
+                                colBackgroundHover: picked ? DashboardLook.selected(Appearance.colors.colPrimaryHover) : DashboardLook.chip(Appearance.colors.colSecondaryContainerHover)
+                                colRipple: picked ? DashboardLook.selected(Appearance.colors.colPrimaryActive) : DashboardLook.chip(Appearance.colors.colSecondaryContainerActive)
                                 downAction: () => {
                                     const value = modelData.value;
                                     Qt.callLater(() => { Config.options.settings.animationSpeed = value; });
@@ -89,7 +89,7 @@ DashboardCard {
                                     verticalAlignment: Text.AlignVCenter
                                     text: modelData.label
                                     font.pixelSize: Appearance.font.pixelSize.smaller
-                                    color: picked ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSecondaryContainer
+                                    color: picked ? DashboardLook.onSelected(Appearance.colors.colOnPrimary) : DashboardLook.chipInk(Appearance.colors.colOnSecondaryContainer)
                                 }
                                 StyledToolTip {
                                     text: Translation.tr("Animation speed")
@@ -118,10 +118,10 @@ DashboardCard {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     Layout.preferredWidth: 1
-                    buttonRadius: Appearance.rounding.large
-                    colBackground: selected ? Appearance.colors.colPrimary : Appearance.colors.colSecondaryContainer
-                    colBackgroundHover: selected ? Appearance.colors.colPrimaryHover : Appearance.colors.colSecondaryContainerHover
-                    colRipple: selected ? Appearance.colors.colPrimaryActive : Appearance.colors.colSecondaryContainerActive
+                    buttonRadius: DashboardLook.radius(Appearance.rounding.large)
+                    colBackground: selected ? DashboardLook.selected(Appearance.colors.colPrimary) : DashboardLook.chip(Appearance.colors.colSecondaryContainer)
+                    colBackgroundHover: selected ? DashboardLook.selected(Appearance.colors.colPrimaryHover) : DashboardLook.chip(Appearance.colors.colSecondaryContainerHover)
+                    colRipple: selected ? DashboardLook.selected(Appearance.colors.colPrimaryActive) : DashboardLook.chip(Appearance.colors.colSecondaryContainerActive)
                     downAction: () => {
                         const value = modelData.value;
                         Qt.callLater(() => { Config.options.settings.style = value; });
@@ -132,15 +132,15 @@ DashboardCard {
 
                         Item { Layout.fillHeight: true }
 
-                        MaterialShapeWrappedMaterialSymbol {
+                        DashboardIcon {
                             Layout.alignment: Qt.AlignHCenter
                             shape: option.modelData.shape
                             text: option.modelData.icon
                             iconSize: 34
                             fill: 1
                             padding: 16
-                            color: option.selected ? Appearance.colors.colOnPrimary : Appearance.colors.colPrimary
-                            colSymbol: option.selected ? Appearance.colors.colPrimary : Appearance.colors.colOnPrimary
+                            color: DashboardLook.iconFill(option.selected ? Appearance.colors.colOnPrimary : Appearance.colors.colPrimary)
+                            colSymbol: DashboardLook.iconInk(option.selected ? Appearance.colors.colPrimary : Appearance.colors.colOnPrimary)
                         }
 
                         StyledText {
@@ -150,7 +150,7 @@ DashboardCard {
                             text: option.modelData.name
                             font.pixelSize: Appearance.font.pixelSize.larger
                             font.weight: Font.DemiBold
-                            color: option.selected ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSecondaryContainer
+                            color: option.selected ? DashboardLook.onSelected(Appearance.colors.colOnPrimary) : DashboardLook.chipInk(Appearance.colors.colOnSecondaryContainer)
                         }
 
                         StyledText {
@@ -159,7 +159,7 @@ DashboardCard {
                             wrapMode: Text.WordWrap
                             text: option.modelData.detail
                             font.pixelSize: Appearance.font.pixelSize.smaller
-                            color: option.selected ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSecondaryContainer
+                            color: option.selected ? DashboardLook.onSelected(Appearance.colors.colOnPrimary) : DashboardLook.chipInk(Appearance.colors.colOnSecondaryContainer)
                             opacity: 0.8
                         }
 
@@ -170,8 +170,8 @@ DashboardCard {
                             Layout.bottomMargin: 8
                             implicitWidth: 26
                             implicitHeight: 26
-                            radius: 13
-                            color: option.selected ? Appearance.colors.colOnPrimary : "transparent"
+                            radius: DashboardLook.radius(13)
+                            color: option.selected ? DashboardLook.onSelected(Appearance.colors.colOnPrimary) : "transparent"
                             border.width: option.selected ? 0 : 2
                             border.color: Appearance.colors.colOnSecondaryContainer
 

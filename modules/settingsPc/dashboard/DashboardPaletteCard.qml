@@ -29,10 +29,10 @@ DashboardCard {
 
         implicitHeight: 40
         horizontalPadding: 10
-        buttonRadius: 14
-        colBackground: selected ? Appearance.colors.colSecondary : Qt.rgba(1, 1, 1, 0.12)
-        colBackgroundHover: selected ? Appearance.colors.colSecondary : Qt.rgba(1, 1, 1, 0.22)
-        colRipple: Qt.rgba(1, 1, 1, 0.3)
+        buttonRadius: DashboardLook.radius(14)
+        colBackground: selected ? DashboardLook.selected(Appearance.colors.colSecondary) : DashboardLook.veil(Qt.rgba(1, 1, 1, 0.12), 0.12)
+        colBackgroundHover: selected ? DashboardLook.selected(Appearance.colors.colSecondary) : DashboardLook.veil(Qt.rgba(1, 1, 1, 0.22), 0.22)
+        colRipple: DashboardLook.veil(Qt.rgba(1, 1, 1, 0.3), 0.3)
         downAction: () => {
             const value = option.value;
             const control = card.control;
@@ -52,7 +52,7 @@ DashboardCard {
                     text: pill.option.icon
                     iconSize: 18
                     fill: pill.selected ? 1 : 0
-                    color: pill.selected ? Appearance.colors.colOnSecondary : Appearance.colors.colOnSecondaryContainer
+                    color: pill.selected ? DashboardLook.onSelected(Appearance.colors.colOnSecondary) : DashboardLook.chipInk(Appearance.colors.colOnSecondaryContainer)
                 }
                 StyledText {
                     id: pillLabel
@@ -62,7 +62,7 @@ DashboardCard {
                     text: pill.option.displayName
                     font.pixelSize: Appearance.font.pixelSize.small
                     font.weight: Font.Medium
-                    color: pill.selected ? Appearance.colors.colOnSecondary : Appearance.colors.colOnSecondaryContainer
+                    color: pill.selected ? DashboardLook.onSelected(Appearance.colors.colOnSecondary) : DashboardLook.chipInk(Appearance.colors.colOnSecondaryContainer)
                 }
             }
         }
@@ -77,7 +77,7 @@ DashboardCard {
             Layout.fillHeight: true
             Layout.preferredWidth: Math.min(300, root.width * 0.26)
             Layout.maximumWidth: 300
-            radius: 18
+            radius: DashboardLook.radius(18)
             color: "transparent"
 
             RowLayout {
@@ -85,15 +85,15 @@ DashboardCard {
                 anchors.margins: 14
                 spacing: 12
 
-                MaterialShapeWrappedMaterialSymbol {
+                DashboardIcon {
                     Layout.alignment: Qt.AlignVCenter
                     shape: root.tileShape
                     text: root.icon
                     iconSize: 26
                     fill: 1
                     padding: 11
-                    color: Appearance.colors.colSecondary
-                    colSymbol: Appearance.colors.colOnSecondary
+                    color: DashboardLook.iconFill(Appearance.colors.colSecondary)
+                    colSymbol: DashboardLook.iconInk(Appearance.colors.colOnSecondary)
                 }
 
                 ColumnLayout {
@@ -126,7 +126,7 @@ DashboardCard {
         Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            radius: 18
+            radius: DashboardLook.radius(18)
             color: "transparent"
             clip: true
 

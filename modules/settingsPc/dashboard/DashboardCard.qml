@@ -7,8 +7,13 @@ Rectangle {
 
     property color tint: Appearance.colors.colLayer1
     property real tintOpacity: 0.35
-    property real cardRadius: Appearance.rounding.large
+    property real cardRadius: DashboardLook.styled ? DashboardLook.cardRadius : Appearance.rounding.large
     property Item blurSource: null
+    property bool accent: false
+    property int outer: parent && parent.shown ? (parent.shown.col === 0 ? 5 : 0) | (parent.shown.col + parent.shown.w === 4 ? 10 : 0) : 0
+    readonly property bool styled: DashboardLook.styled && !root.blurSource
+    readonly property bool accentFill: root.styled && root.accent && !DashboardLook.device && WidgetTheme.iconShape !== "glyph"
+    readonly property color fg: root.accentFill ? WidgetTheme.accentContent : "transparent"
 
     property Item pager: null
     property int animIndex: 0
@@ -17,13 +22,27 @@ Rectangle {
     property real travelX: 0
     property real travelY: 0
 
-    property real animScale: 0.25
-    property real animOpacity: 0
-    property real offsetX: travelX
-    property real offsetY: travelY
+    readonly property string motion: DashboardLook.motion
+    readonly property real startScale: root.motion === "" ? 0.25 : root.motion === "slam" ? 1.04 : root.motion === "rise" ? 0.97 : 1
+    readonly property real startX: root.motion === "" ? root.travelX : root.motion === "panes" ? Math.sign(root.travelX) * 10 : 0
+    readonly property real startY: root.motion === "" ? root.travelY : root.motion === "panes" ? Math.sign(root.travelY) * 10 : root.motion === "rise" ? 12 : 0
 
-    color: blurSource ? "transparent" : tint
+    property real animScale: root.startScale
+    property real animOpacity: root.motion === "still" ? 1 : 0
+    property real offsetX: root.startX
+    property real offsetY: root.startY
+
+    function cornerRadius(bit) {
+        return DashboardLook.panes && (root.outer & bit) ? DashboardLook.paneOuter : root.cardRadius;
+    }
+
+    color: blurSource ? "transparent" : root.accentFill ? WidgetTheme.accent : root.styled ? DashboardLook.fill(tint) : tint
+    gradient: root.accentFill && DashboardLook.panes ? MainelTheme.jadeGradient : null
     radius: cardRadius
+    topLeftRadius: root.cornerRadius(1)
+    topRightRadius: root.cornerRadius(2)
+    bottomLeftRadius: root.cornerRadius(4)
+    bottomRightRadius: root.cornerRadius(8)
 
     transformOrigin: Item.Center
     scale: animScale
@@ -31,6 +50,31 @@ Rectangle {
     transform: Translate {
         x: root.offsetX
         y: root.offsetY
+    }
+
+    DashboardDecor {
+        under: true
+        visible: root.styled && kind !== ""
+        radius: root.cardRadius
+    }
+
+    DashboardDecor {
+        visible: root.styled && kind !== ""
+        radius: root.cardRadius
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        z: 100
+        visible: root.styled && DashboardLook.borderWidth > 0
+        color: "transparent"
+        topLeftRadius: root.topLeftRadius
+        topRightRadius: root.topRightRadius
+        bottomLeftRadius: root.bottomLeftRadius
+        bottomRightRadius: root.bottomRightRadius
+        border.width: DashboardLook.borderWidth
+        border.color: DashboardLook.borderColor
+        antialiasing: true
     }
 
     Loader {
@@ -70,13 +114,42 @@ Rectangle {
         }
     }
 
-    Component.onCompleted: enterAnim.start()
+    SequentialAnimation {
+        id: styledEnterAnim
+        PauseAnimation { duration: root.animIndex * DashboardLook.staggerMs }
+        ParallelAnimation {
+            NumberAnimation { target: root; property: "animScale"; to: 1; duration: DashboardLook.motionMs; easing.type: root.motion === "rise" ? Easing.OutBack : Easing.OutCubic }
+            NumberAnimation { target: root; property: "offsetX"; to: 0; duration: DashboardLook.motionMs; easing.type: Easing.OutCubic }
+            NumberAnimation { target: root; property: "offsetY"; to: 0; duration: DashboardLook.motionMs; easing.type: root.motion === "rise" ? Easing.OutBack : Easing.OutCubic }
+            NumberAnimation { target: root; property: "animOpacity"; to: 1; duration: Math.min(120, DashboardLook.motionMs) }
+        }
+    }
+
+    SequentialAnimation {
+        id: styledExitAnim
+        PauseAnimation { duration: root.animIndex * DashboardLook.staggerMs }
+        ParallelAnimation {
+            NumberAnimation { target: root; property: "offsetX"; to: root.startX; duration: 140; easing.type: Easing.InQuad }
+            NumberAnimation { target: root; property: "offsetY"; to: root.startY; duration: 140; easing.type: Easing.InQuad }
+            NumberAnimation { target: root; property: "animOpacity"; to: 0; duration: 140; easing.type: Easing.InQuad }
+        }
+    }
+
+    Component.onCompleted: {
+        if (root.motion === "")
+            enterAnim.start();
+        else if (root.motion !== "still")
+            styledEnterAnim.start();
+    }
 
     Connections {
         target: root.pager
         ignoreUnknownSignals: true
         function onPageExitRequested() {
-            exitAnim.restart();
+            if (root.motion === "")
+                exitAnim.restart();
+            else if (root.motion !== "still")
+                styledExitAnim.restart();
         }
     }
 }

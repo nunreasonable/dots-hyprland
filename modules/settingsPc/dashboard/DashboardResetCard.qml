@@ -22,14 +22,14 @@ DashboardCard {
         }
         spacing: 12
 
-        MaterialShapeWrappedMaterialSymbol {
+        DashboardIcon {
             shape: MaterialShape.Shape.Cookie6Sided
             text: root.icon
             iconSize: 24
             fill: 1
             padding: 10
-            color: Appearance.colors.colSecondary
-            colSymbol: Appearance.colors.colOnSecondary
+            color: DashboardLook.iconFill(Appearance.colors.colSecondary)
+            colSymbol: DashboardLook.iconInk(Appearance.colors.colOnSecondary)
         }
 
         StyledText {
@@ -50,10 +50,10 @@ DashboardCard {
         }
         implicitHeight: 38
         implicitWidth: 120
-        buttonRadius: 19
-        colBackground: Appearance.colors.colSecondaryContainer
-        colBackgroundHover: Appearance.colors.colSecondaryContainerHover
-        colRipple: Appearance.colors.colSecondaryContainerActive
+        buttonRadius: DashboardLook.radius(19)
+        colBackground: DashboardLook.chip(Appearance.colors.colSecondaryContainer)
+        colBackgroundHover: DashboardLook.chip(Appearance.colors.colSecondaryContainerHover)
+        colRipple: DashboardLook.chip(Appearance.colors.colSecondaryContainerActive)
         downAction: () => root.control?.run()
 
         contentItem: StyledText {

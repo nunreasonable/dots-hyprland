@@ -28,14 +28,14 @@ DashboardCard {
             Layout.fillWidth: true
             spacing: 12
 
-            MaterialShapeWrappedMaterialSymbol {
+            DashboardIcon {
                 shape: root.tileShape
                 text: root.icon
                 iconSize: 24
                 fill: 1
                 padding: 10
-                color: Appearance.colors.colSecondary
-                colSymbol: Appearance.colors.colOnSecondary
+                color: DashboardLook.iconFill(Appearance.colors.colSecondary)
+                colSymbol: DashboardLook.iconInk(Appearance.colors.colOnSecondary)
             }
 
             StyledText {
@@ -51,10 +51,10 @@ DashboardCard {
                 visible: root.control?.reset !== undefined && Math.abs(root.current - (root.control?.defaultValue ?? root.current)) > 0.0001
                 implicitWidth: 30
                 implicitHeight: 30
-                buttonRadius: 15
-                colBackground: Qt.rgba(1, 1, 1, 0.12)
-                colBackgroundHover: Qt.rgba(1, 1, 1, 0.22)
-                colRipple: Qt.rgba(1, 1, 1, 0.3)
+                buttonRadius: DashboardLook.radius(15)
+                colBackground: DashboardLook.veil(Qt.rgba(1, 1, 1, 0.12), 0.12)
+                colBackgroundHover: DashboardLook.veil(Qt.rgba(1, 1, 1, 0.22), 0.22)
+                colRipple: DashboardLook.veil(Qt.rgba(1, 1, 1, 0.3), 0.3)
                 downAction: () => root.control.reset()
 
                 contentItem: MaterialSymbol {

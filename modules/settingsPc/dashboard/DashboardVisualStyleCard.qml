@@ -44,14 +44,14 @@ DashboardCard {
             Layout.fillWidth: true
             spacing: 12
 
-            MaterialShapeWrappedMaterialSymbol {
+            DashboardIcon {
                 shape: MaterialShape.Shape.Gem
                 text: "palette"
                 iconSize: 26
                 fill: 1
                 padding: 11
-                color: Appearance.colors.colPrimary
-                colSymbol: Appearance.colors.colOnPrimary
+                color: DashboardLook.iconFill(Appearance.colors.colPrimary)
+                colSymbol: DashboardLook.iconInk(Appearance.colors.colOnPrimary)
             }
 
             ColumnLayout {
@@ -66,7 +66,7 @@ DashboardCard {
                 StyledText {
                     text: root.styleInfo(Config.options.appearance.visualStyle).name
                     font.pixelSize: Appearance.font.pixelSize.smaller
-                    color: Appearance.colors.colSubtext
+                    color: DashboardLook.subtext(Appearance.colors.colSubtext)
                 }
             }
         }
@@ -101,10 +101,10 @@ DashboardCard {
 
                             width: Math.min(optionRow.implicitWidth + 28, stylesFlow.width)
                             implicitHeight: 40
-                            buttonRadius: height / 2
-                            colBackground: selected ? Appearance.colors.colPrimary : Appearance.colors.colSecondaryContainer
-                            colBackgroundHover: selected ? Appearance.colors.colPrimaryHover : Appearance.colors.colSecondaryContainerHover
-                            colRipple: selected ? Appearance.colors.colPrimaryActive : Appearance.colors.colSecondaryContainerActive
+                            buttonRadius: DashboardLook.radius(height / 2)
+                            colBackground: selected ? DashboardLook.selected(Appearance.colors.colPrimary) : DashboardLook.chip(Appearance.colors.colSecondaryContainer)
+                            colBackgroundHover: selected ? DashboardLook.selected(Appearance.colors.colPrimaryHover) : DashboardLook.chip(Appearance.colors.colSecondaryContainerHover)
+                            colRipple: selected ? DashboardLook.selected(Appearance.colors.colPrimaryActive) : DashboardLook.chip(Appearance.colors.colSecondaryContainerActive)
                             downAction: () => {
                                 const value = option.modelData;
                                 Qt.callLater(() => { Config.options.appearance.visualStyle = value; });
@@ -122,7 +122,7 @@ DashboardCard {
                                         text: option.selected ? "check" : option.info.icon
                                         iconSize: 20
                                         fill: 1
-                                        color: option.selected ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSecondaryContainer
+                                        color: option.selected ? DashboardLook.onSelected(Appearance.colors.colOnPrimary) : DashboardLook.chipInk(Appearance.colors.colOnSecondaryContainer)
                                     }
 
                                     StyledText {
@@ -131,7 +131,7 @@ DashboardCard {
                                         elide: Text.ElideRight
                                         font.pixelSize: Appearance.font.pixelSize.normal
                                         font.weight: option.selected ? Font.DemiBold : Font.Medium
-                                        color: option.selected ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSecondaryContainer
+                                        color: option.selected ? DashboardLook.onSelected(Appearance.colors.colOnPrimary) : DashboardLook.chipInk(Appearance.colors.colOnSecondaryContainer)
                                     }
                                 }
                             }
@@ -161,7 +161,7 @@ DashboardCard {
                 StyledText {
                     text: Translation.tr("SekaiPop theme")
                     font.pixelSize: Appearance.font.pixelSize.smaller
-                    color: Appearance.colors.colSubtext
+                    color: DashboardLook.subtext(Appearance.colors.colSubtext)
                 }
 
                 Flow {
@@ -177,10 +177,10 @@ DashboardCard {
 
                             implicitWidth: label.implicitWidth + 24
                             implicitHeight: 28
-                            buttonRadius: 14
-                            colBackground: picked ? Appearance.colors.colPrimary : Appearance.colors.colSecondaryContainer
-                            colBackgroundHover: picked ? Appearance.colors.colPrimaryHover : Appearance.colors.colSecondaryContainerHover
-                            colRipple: picked ? Appearance.colors.colPrimaryActive : Appearance.colors.colSecondaryContainerActive
+                            buttonRadius: DashboardLook.radius(14)
+                            colBackground: picked ? DashboardLook.selected(Appearance.colors.colPrimary) : DashboardLook.chip(Appearance.colors.colSecondaryContainer)
+                            colBackgroundHover: picked ? DashboardLook.selected(Appearance.colors.colPrimaryHover) : DashboardLook.chip(Appearance.colors.colSecondaryContainerHover)
+                            colRipple: picked ? DashboardLook.selected(Appearance.colors.colPrimaryActive) : DashboardLook.chip(Appearance.colors.colSecondaryContainerActive)
                             downAction: () => {
                                 const value = modelData.value;
                                 Qt.callLater(() => { Config.options.appearance.sekaipop.theme = value; });
@@ -191,7 +191,7 @@ DashboardCard {
                                 verticalAlignment: Text.AlignVCenter
                                 text: modelData.displayName
                                 font.pixelSize: Appearance.font.pixelSize.smaller
-                                color: picked ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSecondaryContainer
+                                color: picked ? DashboardLook.onSelected(Appearance.colors.colOnPrimary) : DashboardLook.chipInk(Appearance.colors.colOnSecondaryContainer)
                             }
                         }
                     }

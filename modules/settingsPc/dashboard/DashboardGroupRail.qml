@@ -28,6 +28,10 @@ ColumnLayout {
             required property var modelData
             readonly property bool on: root.current === modelData.id
             readonly property bool dim: root.dimmed[modelData.id] ?? false
+            readonly property color container: DashboardLook.chip(modelData.container)
+            readonly property color ink: DashboardLook.chipInk(modelData.onContainer)
+            readonly property color accent: DashboardLook.selected(modelData.accent)
+            readonly property color accentInk: DashboardLook.onSelected(modelData.onAccent)
 
             Layout.alignment: Qt.AlignHCenter
             implicitWidth: root.boxSize
@@ -44,6 +48,7 @@ ColumnLayout {
 
                 StyledRectangularShadow {
                     target: plate
+                    visible: !DashboardLook.styled || StyleTheme.softShadow
                     opacity: box.on ? 1 : 0
 
                     Behavior on opacity {
@@ -56,20 +61,32 @@ ColumnLayout {
                     anchors.fill: parent
                     radius: button.buttonRadius
                     color: "transparent"
+
+                    DashboardDecor {
+                        under: true
+                        radius: plate.radius
+                    }
                 }
 
                 RippleButton {
                     id: button
                     anchors.fill: parent
                     toggled: box.on
-                    buttonRadius: box.on ? 22 : 14
-                    colBackground: box.modelData.container
-                    colBackgroundHover: ColorUtils.mix(box.modelData.container, box.modelData.onContainer, 0.9)
-                    colRipple: ColorUtils.mix(box.modelData.container, box.modelData.onContainer, 0.8)
-                    colBackgroundToggled: box.modelData.accent
-                    colBackgroundToggledHover: ColorUtils.mix(box.modelData.accent, box.modelData.onAccent, 0.9)
-                    colRippleToggled: ColorUtils.mix(box.modelData.accent, box.modelData.onAccent, 0.8)
+                    buttonRadius: DashboardLook.radius(box.on ? 22 : 14)
+                    colBackground: box.container
+                    colBackgroundHover: ColorUtils.mix(box.container, box.ink, 0.9)
+                    colRipple: ColorUtils.mix(box.container, box.ink, 0.8)
+                    colBackgroundToggled: box.accent
+                    colBackgroundToggledHover: ColorUtils.mix(box.accent, box.accentInk, 0.9)
+                    colRippleToggled: ColorUtils.mix(box.accent, box.accentInk, 0.8)
                     onClicked: root.picked(box.modelData.id)
+
+                    DashboardFrame {
+                        target: parent
+                        x: 0
+                        y: 0
+                        radius: parent.buttonRadius
+                    }
 
                     Behavior on buttonRadius {
                         SpringAnimation { spring: 4 * root.speed; damping: 0.22 }
@@ -90,7 +107,7 @@ ColumnLayout {
                             iconSize: Appearance.font.pixelSize.huge
                             fill: box.on ? 1 : 0
                             rotation: box.modelData.rotation ?? 0
-                            color: box.on ? box.modelData.onAccent : box.modelData.onContainer
+                            color: box.on ? box.accentInk : box.ink
                         }
 
                         StyledText {
@@ -104,7 +121,7 @@ ColumnLayout {
                             text: box.modelData.name
                             font.pixelSize: Appearance.font.pixelSize.smallest
                             font.weight: Font.DemiBold
-                            color: box.on ? box.modelData.onAccent : box.modelData.onContainer
+                            color: box.on ? box.accentInk : box.ink
                         }
 
                         Item {
@@ -121,12 +138,15 @@ ColumnLayout {
                     anchors.rightMargin: -5
                     implicitHeight: 20
                     implicitWidth: Math.max(20, badgeText.implicitWidth + 10)
-                    radius: 10
+                    radius: DashboardLook.radius(10)
                     color: Appearance.m3colors.m3surfaceContainerHighest
+                    border.width: DashboardLook.borderWidth
+                    border.color: DashboardLook.borderColor
 
                     StyledText {
                         id: badgeText
                         anchors.centerIn: parent
+                        font.family: DashboardLook.device ? Appearance.font.family.main : defaultFont
                         text: box.modelData.count
                         font.pixelSize: Appearance.font.pixelSize.smallest
                         font.weight: Font.Bold
