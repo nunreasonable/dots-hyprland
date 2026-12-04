@@ -14,6 +14,17 @@ def claude_dir():
     return os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude")
 
 
+def long_context():
+    model = os.environ.get("ANTHROPIC_MODEL") or ""
+    if not model:
+        try:
+            with open(os.path.join(claude_dir(), "settings.json"), encoding="utf-8") as fh:
+                model = json.load(fh).get("model") or ""
+        except (OSError, ValueError, AttributeError):
+            pass
+    return "[1m]" in str(model)
+
+
 def lines_of(path, start, length, skip_first):
     with open(path, "rb") as fh:
         fh.seek(start)
@@ -142,7 +153,7 @@ def main():
             sessions.append(session(path))
         except OSError:
             continue
-    json.dump({"sessions": sessions}, sys.stdout, ensure_ascii=False)
+    json.dump({"sessions": sessions, "longContext": long_context()}, sys.stdout, ensure_ascii=False)
 
 
 if __name__ == "__main__":

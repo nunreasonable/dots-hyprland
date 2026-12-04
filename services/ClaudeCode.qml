@@ -12,6 +12,7 @@ Singleton {
 
     property bool active: false
     property var sessions: []
+    property bool longContext: false
     property bool loaded: false
     property bool cliFound: true
     property double now: Date.now()
@@ -61,7 +62,9 @@ Singleton {
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    root.sessions = JSON.parse(text.trim()).sessions ?? [];
+                    const data = JSON.parse(text.trim());
+                    root.sessions = data.sessions ?? [];
+                    root.longContext = data.longContext === true;
                 } catch (e) {}
                 root.now = Date.now();
             }
@@ -175,7 +178,7 @@ Singleton {
     }
 
     function contextWindow(session) {
-        return (session?.contextTokens ?? 0) > 200000 || (session?.model ?? "").includes("[1m]") ? 1000000 : 200000;
+        return (session?.contextTokens ?? 0) > 200000 || root.longContext || (session?.model ?? "").includes("[1m]") ? 1000000 : 200000;
     }
 
     function tokensText(value) {

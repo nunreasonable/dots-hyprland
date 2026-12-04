@@ -133,11 +133,17 @@ function Get-Session($file) {
     return $info
 }
 
+$configuredModel = [string]$env:ANTHROPIC_MODEL
+if (-not $configuredModel) {
+    try { $configuredModel = [string]((Get-Content -LiteralPath (Join-Path $claudeDir "settings.json") -Raw -Encoding UTF8 | ConvertFrom-Json).model) } catch {}
+}
+$longContext = $configuredModel.Contains("[1m]")
+
 $files = Get-ChildItem -LiteralPath (Join-Path $claudeDir "projects") -Filter "*.jsonl" -File -Recurse -Depth 1 |
     Sort-Object LastWriteTimeUtc -Descending | Select-Object -First $maxSessions
 $sessions = New-Object System.Collections.ArrayList
 foreach ($file in $files) {
     try { [void]$sessions.Add((Get-Session $file)) } catch {}
 }
-$json = ConvertTo-Json -InputObject ([ordered]@{ sessions = @($sessions) }) -Depth 6 -Compress
+$json = ConvertTo-Json -InputObject ([ordered]@{ sessions = @($sessions); longContext = $longContext }) -Depth 6 -Compress
 [Console]::Out.Write($json)
