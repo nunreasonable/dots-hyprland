@@ -51,10 +51,11 @@ Singleton {
     readonly property color onWater: "#ffffff"
     readonly property color bubble: root.dark ? "#b3ffffff" : "#d9ffffff"
 
-    readonly property var scheme: root.dark ? ({
-            m3background: root.glass,
-            m3onBackground: root.text,
-            m3surface: root.glass,
+    function paletteFor(dark) {
+        return dark ? ({
+            m3background: root.tint("#0b2030"),
+            m3onBackground: "#e3f6fb",
+            m3surface: root.tint("#0b2030"),
             m3surfaceDim: root.tint("#081824"),
             m3surfaceBright: root.tint("#1d3e52"),
             m3surfaceContainerLowest: root.tint("#07161f"),
@@ -62,10 +63,10 @@ Singleton {
             m3surfaceContainer: root.tint("#143246"),
             m3surfaceContainerHigh: root.tint("#1a3b51"),
             m3surfaceContainerHighest: root.tint("#20465e"),
-            m3onSurface: root.text,
+            m3onSurface: "#e3f6fb",
             m3surfaceVariant: root.tint("#1e4257"),
             m3onSurfaceVariant: "#a9cad7",
-            m3outline: root.textWeak,
+            m3outline: "#9fc2d1",
             m3outlineVariant: root.tint("#2a4f63"),
             m3inverseSurface: "#e3f6fb",
             m3inverseOnSurface: "#0d3243",
@@ -76,13 +77,13 @@ Singleton {
             m3onPrimaryContainer: root.hue("#d3f4fc"),
             m3secondary: root.hue("#8fd3e6"),
             m3onSecondary: root.hue("#06303f"),
-            m3secondaryContainer: root.waterSoft,
+            m3secondaryContainer: root.hue("#1b4a60"),
             m3onSecondaryContainer: root.hue("#d3f1f8"),
             m3surfaceTint: root.hue("#6fd8ef")
         }) : ({
-            m3background: root.glass,
-            m3onBackground: root.text,
-            m3surface: root.glass,
+            m3background: root.tint("#f3fafd"),
+            m3onBackground: "#0d3243",
+            m3surface: root.tint("#f3fafd"),
             m3surfaceDim: root.tint("#d9ecf4"),
             m3surfaceBright: "#ffffff",
             m3surfaceContainerLowest: "#ffffff",
@@ -90,24 +91,27 @@ Singleton {
             m3surfaceContainer: root.tint("#edf7fb"),
             m3surfaceContainerHigh: root.tint("#e2f1f7"),
             m3surfaceContainerHighest: root.tint("#d6ebf3"),
-            m3onSurface: root.text,
+            m3onSurface: "#0d3243",
             m3surfaceVariant: root.tint("#d5e9f1"),
             m3onSurfaceVariant: "#33586a",
-            m3outline: root.textWeak,
+            m3outline: "#3f6173",
             m3outlineVariant: root.tint("#bcd7e2"),
             m3inverseSurface: "#0d3243",
             m3inverseOnSurface: "#e3f6fb",
             m3shadow: "#0d3243",
-            m3primary: root.waterDeep,
+            m3primary: root.hue("#16789c"),
             m3onPrimary: "#ffffff",
             m3primaryContainer: root.hue("#bdeef8"),
             m3onPrimaryContainer: root.hue("#003548"),
             m3secondary: root.hue("#2f7893"),
             m3onSecondary: "#ffffff",
-            m3secondaryContainer: root.waterSoft,
-            m3onSecondaryContainer: root.text,
-            m3surfaceTint: root.waterDeep
+            m3secondaryContainer: root.hue("#cdeff7"),
+            m3onSecondaryContainer: "#0d3243",
+            m3surfaceTint: root.hue("#16789c")
         })
+    }
+
+    readonly property var scheme: root.paletteFor(root.dark)
 
     Binding {
         when: root.active
