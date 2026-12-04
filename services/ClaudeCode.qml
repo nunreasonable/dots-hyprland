@@ -42,7 +42,7 @@ Singleton {
     }
 
     Timer {
-        interval: 15000
+        interval: 30000
         running: root.active
         repeat: true
         triggeredOnStart: true
