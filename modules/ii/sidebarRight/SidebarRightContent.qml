@@ -418,13 +418,13 @@ Item {
                         text: (Config.options.profile.displayName === "" ? SystemInfo.username : Config.options.profile.displayName) + (SystemInfo.hostname === "" || Config.options.profile.hideHostname ? "" : "@" + SystemInfo.hostname)
                         font.pixelSize: Appearance.font.pixelSize.small
                         font.weight: Font.DemiBold
-                        color: Appearance.colors.colOnLayer1
+                        color: StyleTheme.key === "aquario" ? AquarioTheme.text : Appearance.colors.colOnLayer1
                     }
                     StyledText {
                         text: Translation.tr("Up • %1").arg(DateTime.uptime)
                         font.pixelSize: Appearance.font.pixelSize.smaller
-                        color: Appearance.colors.colOnLayer1
-                        opacity: 0.6
+                        color: StyleTheme.key === "aquario" ? AquarioTheme.textWeak : Appearance.colors.colOnLayer1
+                        opacity: StyleTheme.key === "aquario" ? 1 : 0.6
                     }
                 }
 
