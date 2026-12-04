@@ -53,7 +53,9 @@ Singleton {
             return
         }
         root.failedReads = 0
+        root.applying = true
         root.generated = json
+        root.applying = false
         root.applyGenerated()
 
         if (Platform.isWindows && json.primary)
