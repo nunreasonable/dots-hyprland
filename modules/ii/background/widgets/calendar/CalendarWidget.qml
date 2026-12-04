@@ -131,15 +131,15 @@ AbstractBackgroundWidget {
 
         implicitWidth: 28
         implicitHeight: 28
-        radius: 14
-        color: isToday ? Appearance.colors.colPrimary : "transparent"
+        radius: WidgetTheme.shapeRadius(14)
+        color: isToday ? WidgetTheme.accent : "transparent"
 
         StyledText {
             anchors.centerIn: parent
             text: parent.day
             font.pixelSize: Appearance.font.pixelSize.smaller
             font.weight: parent.bold || parent.isToday ? Font.Bold : Font.Normal
-            color: parent.isToday ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer0
+            color: parent.isToday ? WidgetTheme.accentContent : WidgetTheme.styled ? WidgetTheme.cardText : Appearance.colors.colOnLayer0
             opacity: parent.currentMonth ? 1.0 : 0.3
         }
     }
@@ -180,7 +180,7 @@ AbstractBackgroundWidget {
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: parent.height * 0.35
-                        color: Appearance.colors.colPrimary
+                        color: WidgetTheme.accent
                         topLeftRadius: card.radius
                         topRightRadius: card.radius
 
@@ -191,14 +191,14 @@ AbstractBackgroundWidget {
                                 text: root.today.toLocaleDateString(Qt.locale(), "MMM").toUpperCase()
                                 font.pixelSize: Appearance.font.pixelSize.normal
                                 font.weight: Font.Bold
-                                color: Appearance.colors.colOnPrimary
+                                color: WidgetTheme.accentContent
                             }
                             StyledText {
                                 text: root.today.toLocaleDateString(Qt.locale(), "ddd").toUpperCase()
                                 font.pixelSize: Appearance.font.pixelSize.normal
                                 font.weight: Font.Bold
-                                color: Appearance.colors.colOnPrimary
-                                opacity: 0.7
+                                color: WidgetTheme.accentContent
+                                opacity: WidgetTheme.weak(0.7)
                             }
                         }
                     }
@@ -212,7 +212,7 @@ AbstractBackgroundWidget {
                             text: root.today.getDate()
                             font.pixelSize: 60
                             font.weight: Font.Bold
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: WidgetTheme.cardText
                         }
                     }
                 }
@@ -232,8 +232,8 @@ AbstractBackgroundWidget {
                     Layout.leftMargin: 3
                     implicitHeight: 28
                     implicitWidth: monthText.implicitWidth + 20
-                    radius: Appearance.rounding.full
-                    color: Appearance.colors.colPrimary
+                    radius: WidgetTheme.shapeRadius(Appearance.rounding.full)
+                    color: WidgetTheme.accent
 
                     StyledText {
                         id: monthText
@@ -241,7 +241,7 @@ AbstractBackgroundWidget {
                         text: root.today.toLocaleDateString(Qt.locale(), "MMMM yyyy")
                         font.pixelSize: Appearance.font.pixelSize.small
                         font.weight: Font.Bold
-                        color: Appearance.colors.colOnPrimary
+                        color: WidgetTheme.accentContent
                     }
                 }
 
@@ -262,8 +262,8 @@ AbstractBackgroundWidget {
                                 text: modelData
                                 font.pixelSize: Appearance.font.pixelSize.smaller
                                 font.weight: Font.Bold
-                                color: Appearance.colors.colOnPrimaryContainer
-                                opacity: 0.5
+                                color: WidgetTheme.cardText
+                                opacity: WidgetTheme.weak(0.5)
                             }
                         }
                     }
@@ -279,15 +279,15 @@ AbstractBackgroundWidget {
                                 anchors.centerIn: parent
                                 width: 28
                                 height: 28
-                                radius: 14
-                                color: modelData.isToday ? Appearance.colors.colPrimary : "transparent"
+                                radius: WidgetTheme.shapeRadius(14)
+                                color: modelData.isToday ? WidgetTheme.accent : "transparent"
 
                                 StyledText {
                                     anchors.centerIn: parent
                                     text: modelData.day
                                     font.pixelSize: Appearance.font.pixelSize.smaller
                                     font.weight: modelData.isToday ? Font.Bold : Font.Normal
-                                    color: modelData.isToday ? Appearance.colors.colOnPrimary : Appearance.colors.colOnPrimaryContainer
+                                    color: modelData.isToday ? WidgetTheme.accentContent : WidgetTheme.cardText
                                     opacity: modelData.currentMonth ? 1.0 : 0.3
                                 }
                             }
@@ -318,22 +318,22 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         font.pixelSize: Appearance.font.pixelSize.normal
                         font.weight: Font.Medium
-                        color: Appearance.colors.colOnPrimaryContainer
+                        color: WidgetTheme.cardText
                         text: root.viewingDate.toLocaleDateString(Qt.locale(), "MMMM yyyy")
                     }
 
                     Rectangle {
                         implicitWidth: 26
                         implicitHeight: 26
-                        radius: 13
+                        radius: WidgetTheme.shapeRadius(13)
                         color: "transparent"
                         border.width: 1
-                        border.color: Appearance.colors.colPrimary
+                        border.color: WidgetTheme.accentText
                         MaterialSymbol {
                             anchors.centerIn: parent
                             text: "chevron_left"
                             iconSize: Appearance.font.pixelSize.normal
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: WidgetTheme.cardText
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -345,15 +345,15 @@ AbstractBackgroundWidget {
                     Rectangle {
                         implicitWidth: 26
                         implicitHeight: 26
-                        radius: 13
+                        radius: WidgetTheme.shapeRadius(13)
                         color: "transparent"
                         border.width: 1
-                        border.color: Appearance.colors.colPrimary
+                        border.color: WidgetTheme.accentText
                         MaterialSymbol {
                             anchors.centerIn: parent
                             text: "chevron_right"
                             iconSize: Appearance.font.pixelSize.normal
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: WidgetTheme.cardText
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -373,18 +373,17 @@ AbstractBackgroundWidget {
                             horizontalAlignment: Text.AlignHCenter
                             font.pixelSize: Appearance.font.pixelSize.smaller
                             font.weight: Font.Bold
-                            color: Appearance.colors.colOnPrimaryContainer
-                            opacity: 0.6
+                            color: WidgetTheme.cardText
+                            opacity: WidgetTheme.weak(0.6)
                             text: modelData
                         }
                     }
                 }
 
-                Rectangle {
+                StyleTile {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    color: ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)
-                    radius: (Appearance.rounding?.verylarge ?? 30) - 8
+                    stockRadius: (Appearance.rounding?.verylarge ?? 30) - 8
 
                     ColumnLayout {
                         anchors.centerIn: parent
@@ -425,10 +424,10 @@ AbstractBackgroundWidget {
                     Layout.fillHeight: true
                     spacing: 2
 
-                    MaterialShapeWrappedMaterialSymbol {
+                    StyleIcon {
                         shape: MaterialShape.Shape.Gem
-                        color: Appearance.colors.colPrimary
-                        colSymbol: Appearance.colors.colOnPrimary
+                        color: WidgetTheme.icon
+                        colSymbol: WidgetTheme.iconContent
                         text: "calendar_month"
                         iconSize: 22
                         fill: 1
@@ -445,14 +444,14 @@ AbstractBackgroundWidget {
                         text: root.today.toLocaleDateString(Qt.locale(), "MMMM").toUpperCase()
                         font.pixelSize: Appearance.font.pixelSize.normal
                         font.weight: Font.Bold
-                        color: Appearance.colors.colOnPrimaryContainer
-                        opacity: 0.6
+                        color: WidgetTheme.cardText
+                        opacity: WidgetTheme.weak(0.6)
                     }
                     StyledText {
                         text: root.today.toLocaleDateString(Qt.locale(), "dddd")
                         font.pixelSize: Appearance.font.pixelSize.larger
                         font.weight: Font.DemiBold
-                        color: Appearance.colors.colOnPrimaryContainer
+                        color: WidgetTheme.cardText
                         opacity: 0.8
                     }
 
@@ -460,15 +459,14 @@ AbstractBackgroundWidget {
                         text: root.today.getDate()
                         font.pixelSize: 66
                         font.weight: Font.Bold
-                        color: Appearance.colors.colPrimary
+                        color: WidgetTheme.accentText
                     }
                 }
 
-                Rectangle {
+                StyleTile {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    color: ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)
-                    radius: (Appearance.rounding?.verylarge ?? 30) - 8
+                    stockRadius: (Appearance.rounding?.verylarge ?? 30) - 8
 
                     ColumnLayout {
                         anchors {
@@ -488,8 +486,8 @@ AbstractBackgroundWidget {
                                     horizontalAlignment: Text.AlignHCenter
                                     font.pixelSize: Appearance.font.pixelSize.smaller
                                     font.weight: Font.Bold
-                                    color: Appearance.colors.colOnPrimaryContainer
-                                    opacity: 0.6
+                                    color: WidgetTheme.cardText
+                                    opacity: WidgetTheme.weak(0.6)
                                     text: modelData
                                 }
                             }

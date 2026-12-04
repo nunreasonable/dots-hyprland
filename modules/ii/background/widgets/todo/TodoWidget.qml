@@ -76,7 +76,7 @@ AbstractBackgroundWidget {
                         Layout.leftMargin: 8
                         font.pixelSize: Appearance.font.pixelSize.huge
                         font.weight: Font.Medium
-                        color: Appearance.colors.colOnPrimaryContainer
+                        color: WidgetTheme.cardText
                         text: Translation.tr("To-Do")
                     }
                     Item {
@@ -117,20 +117,22 @@ AbstractBackgroundWidget {
                                 return Appearance.colors.colTertiary;
                             if (cyclePos === 1)
                                 return Appearance.colors.colSecondary;
-                            return Appearance.colors.colPrimary;
+                            return WidgetTheme.accent;
                         }
                         property color fg: {
+                            if (WidgetTheme.styled)
+                                return WidgetTheme.tileText;
                             const cyclePos = index % 3;
                             if (cyclePos === 0)
                                 return Appearance.colors.colOnTertiary;
                             if (cyclePos === 1)
                                 return Appearance.colors.colOnSecondary;
-                            return Appearance.colors.colOnPrimary;
+                            return WidgetTheme.accentContent;
                         }
 
-                        contentItem: Rectangle {
-                            radius: Appearance.rounding.normal
-                            color: taskCard.bg
+                        contentItem: StyleTile {
+                            stockRadius: Appearance.rounding.normal
+                            stockColor: taskCard.bg
                             width: parent.width - Math.abs(taskCard.swipe.position) * 6
                             opacity: taskCard.modelData.done ? 0.6 : 1
 
@@ -226,7 +228,7 @@ AbstractBackgroundWidget {
                             anchors.centerIn: parent
                             iconSize: Appearance.font.pixelSize.normal
                             text: "arrow_back"
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: WidgetTheme.cardText
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -251,7 +253,7 @@ AbstractBackgroundWidget {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     radius: Appearance.rounding.normal
-                    color: Appearance.colors.colSurfaceContainerLow
+                    color: WidgetTheme.art
 
                     TextArea {
                         id: editTextArea
@@ -261,7 +263,7 @@ AbstractBackgroundWidget {
                         text: root.editingText
                         wrapMode: TextArea.Wrap
                         placeholderText: Translation.tr("Type your task...")
-                        color: Appearance.colors.colOnLayer0
+                        color: WidgetTheme.styled ? WidgetTheme.tileText : Appearance.colors.colOnLayer0
                         background: null
                         onTextChanged: root.editingText = text
                     }

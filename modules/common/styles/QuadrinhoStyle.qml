@@ -41,4 +41,21 @@ StyleValues {
     palette.onAccent: QuadrinhoTheme.paper
     palette.text: QuadrinhoTheme.ink
     palette.scheme: QuadrinhoTheme.scheme
+
+    widgets.styled: true
+    widgets.card: QuadrinhoTheme.paper
+    widgets.cardText: QuadrinhoTheme.ink
+    widgets.tile: QuadrinhoTheme.paper
+    widgets.tileText: QuadrinhoTheme.ink
+    widgets.tileRadius: 0
+    widgets.tileBorderWidth: 2
+    widgets.tileBorderColor: QuadrinhoTheme.ink
+    widgets.tileDecor: "tone"
+    widgets.gap: QuadrinhoTheme.gutter
+    widgets.accent: QuadrinhoTheme.spot
+    widgets.accentContent: QuadrinhoTheme.spotText
+    widgets.accentText: QuadrinhoTheme.ink
+    widgets.icon: QuadrinhoTheme.ink
+    widgets.iconContent: QuadrinhoTheme.paper
+    widgets.iconShape: "square"
 }

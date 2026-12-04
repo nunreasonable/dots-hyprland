@@ -11,7 +11,7 @@ Rectangle {
     property real tintOpacity: 0.55
 
     radius: StyleTheme.surface.radiusOuter ?? Appearance.rounding?.verylarge ?? 30
-    color: Appearance.colors.colPrimaryContainer
+    color: WidgetTheme.card
 
     StyledRectangularShadow {
         target: root

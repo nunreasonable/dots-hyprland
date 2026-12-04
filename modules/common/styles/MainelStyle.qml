@@ -34,4 +34,17 @@ StyleValues {
     palette.accent: MainelTheme.jadeMid
     palette.onAccent: MainelTheme.onJade
     palette.text: MainelTheme.text
+
+    widgets.styled: true
+    widgets.card: MainelTheme.fill
+    widgets.cardText: MainelTheme.text
+    widgets.tile: MainelTheme.fillDeep
+    widgets.tileText: MainelTheme.text
+    widgets.tileRadius: 3
+    widgets.gap: 5
+    widgets.accent: MainelTheme.jadeMid
+    widgets.accentContent: MainelTheme.onJade
+    widgets.accentText: MainelTheme.dark ? MainelTheme.jadeText : "#0E6B59"
+    widgets.iconShape: "square"
+    widgets.panes: true
 }

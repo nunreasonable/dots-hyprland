@@ -49,6 +49,19 @@ StyleValues {
     palette.accent: root.ink
     palette.onAccent: root.paper
     palette.text: root.ink
+
+    widgets.styled: true
+    widgets.card: root.paper
+    widgets.cardText: root.ink
+    widgets.tile: root.paper
+    widgets.tileText: root.ink
+    widgets.tileRadius: 6
+    widgets.tileBorderWidth: 2
+    widgets.tileBorderColor: root.ink
+    widgets.tileDecor: "dither"
+    widgets.accent: root.ink
+    widgets.accentContent: root.paper
+    widgets.iconShape: "square"
     palette.scheme: ({
         "m3background": root.paperDesk,
         "m3onBackground": root.ink,

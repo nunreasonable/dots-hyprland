@@ -56,14 +56,34 @@ AbstractBackgroundWidget {
         property string icon: ""
         property string value: ""
         property string label: ""
+        property real level: 0
         property int shape: MaterialShape.Shape.Cookie12Sided
-        property color bgColor: Appearance.colors.colPrimaryContainer
-        property color shapeColor: Appearance.colors.colPrimary
+        property color bgColor: WidgetTheme.card
+        property color shapeColor: WidgetTheme.icon
 
         implicitWidth: root.cardWidth
         implicitHeight: root.cardHeight
         widget: root
-        color: statCard.bgColor
+        color: WidgetTheme.panes ? "transparent" : statCard.bgColor
+
+        Loader {
+            anchors.fill: parent
+            anchors.margins: 2
+            active: WidgetTheme.levels === "water"
+            sourceComponent: AquarioWater {
+                level: statCard.level
+                radius: Math.max(0, statCard.radius - 2)
+                topColor: ColorUtils.transparentize(AquarioTheme.waterTop, 0.55)
+                bottomColor: ColorUtils.transparentize(AquarioTheme.waterBottom, 0.45)
+            }
+        }
+
+        AparelhoLed {
+            x: 16
+            y: 16
+            visible: WidgetTheme.lcd
+            on: statCard.level > 0.8
+        }
 
         ColumnLayout {
             anchors {
@@ -72,11 +92,10 @@ AbstractBackgroundWidget {
             }
             spacing: -4
 
-            MaterialShapeWrappedMaterialSymbol {
+            StyleIcon {
                 Layout.alignment: Qt.AlignRight
                 shape: statCard.shape
                 color: statCard.shapeColor
-                colSymbol: Appearance.colors.colOnPrimary
                 text: statCard.icon
                 iconSize: 18
                 fill: 1
@@ -88,17 +107,26 @@ AbstractBackgroundWidget {
             Item { Layout.fillHeight: true }
 
             StyledText {
+                visible: !WidgetTheme.lcd
                 text: statCard.value
                 font.pixelSize: Appearance.font.pixelSize.hugeass
                 font.weight: Font.Bold
-                color: Appearance.colors.colOnPrimaryContainer
+                color: WidgetTheme.cardText
+            }
+
+            AparelhoLcd {
+                visible: WidgetTheme.lcd
+                Layout.bottomMargin: 6
+                text: statCard.value.replace(/[^0-9]/g, "")
+                minDigits: 3
+                pixelSize: 20
             }
 
             StyledText {
-                text: statCard.label
+                text: WidgetTheme.lcd ? statCard.label + " %" : statCard.label
                 font.pixelSize: Appearance.font.pixelSize.small
-                color: Appearance.colors.colOnPrimaryContainer
-                opacity: 0.6
+                color: WidgetTheme.cardText
+                opacity: WidgetTheme.weak(0.6)
             }
         }
     }
@@ -113,7 +141,7 @@ AbstractBackgroundWidget {
             title: "system"
             implicitWidth: root.widgetWidth
             implicitHeight: sysColumn.implicitHeight + 28
-            background: Appearance.colors.colLayer0
+            background: WidgetTheme.card
 
             Column {
                 id: sysColumn
@@ -163,12 +191,21 @@ AbstractBackgroundWidget {
         }
     }
 
+    Loader {
+        active: WidgetTheme.panes
+        sourceComponent: MainelPaneGroup {
+            target: row
+            columns: row.columns
+            rows: row.rows
+        }
+    }
+
     Grid {
         id: row
         visible: !root.isCaractere
         columns: root.isVertical ? 1 : 3
         rows: root.isVertical ? 3 : 1
-        spacing: root.cardSpacing
+        spacing: WidgetTheme.panes ? WidgetTheme.gap(root.cardSpacing) : root.cardSpacing
 
         Behavior on columns {
             NumberAnimation { duration: 300; easing.type: Easing.OutCubic }
@@ -178,15 +215,17 @@ AbstractBackgroundWidget {
             icon: "planner_review"
             value: Math.round(ResourceUsage.cpuUsage * 100) + "%"
             label: Translation.tr("CPU")
+            level: ResourceUsage.cpuUsage
             shape: MaterialShape.Shape.Gem
         }
         StatCard {
             icon: "memory"
             value: Math.round(ResourceUsage.memoryUsedPercentage * 100) + "%"
             label: Translation.tr("RAM")
+            level: ResourceUsage.memoryUsedPercentage
             shape: MaterialShape.Shape.Cookie4Sided
-            bgColor: Appearance.colors.colSecondaryContainer
-            shapeColor: Appearance.colors.colSecondary
+            bgColor: WidgetTheme.card2
+            shapeColor: WidgetTheme.icon2
         }
         StatCard {
             icon: root.hasBattery ? "battery_full" : "storage"
@@ -194,9 +233,10 @@ AbstractBackgroundWidget {
                 ? Math.round(Battery.percentage * 100) + "%"
                 : Math.round(ResourceUsage.diskUsedPercentage * 100) + "%"
             label: root.hasBattery ? Translation.tr("Battery") : Translation.tr("Disk")
+            level: root.hasBattery ? Battery.percentage : ResourceUsage.diskUsedPercentage
             shape: MaterialShape.Shape.Cookie12Sided
-            bgColor: Appearance.colors.colTertiaryContainer
-            shapeColor: Appearance.colors.colTertiary
+            bgColor: WidgetTheme.card3
+            shapeColor: WidgetTheme.icon3
         }
     }
     WidgetFlipHandle {

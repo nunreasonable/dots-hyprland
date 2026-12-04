@@ -53,6 +53,18 @@ StyleValues {
     palette.accent: root.termAccent
     palette.onAccent: root.termBg
     palette.text: root.termFg
+
+    widgets.styled: true
+    widgets.card: root.termBg
+    widgets.cardText: root.termFg
+    widgets.tile: root.termBg2
+    widgets.tileText: root.termFg
+    widgets.tileRadius: 0
+    widgets.tileBorderWidth: 1
+    widgets.tileBorderColor: root.termWeak
+    widgets.accent: root.termAccent
+    widgets.accentContent: root.termBg
+    widgets.iconShape: "glyph"
     readonly property var wallpaperTerm: {
         const c = Appearance.m3colors;
         const colors = [c.m3error, c.m3success, c.m3tertiary, c.m3secondary, c.m3tertiary, c.m3primary];

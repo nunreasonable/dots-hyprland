@@ -20,13 +20,14 @@ Item {
     property bool animate: true
     property real implicitSize: 230
 
+    readonly property bool styledDial: WidgetTheme.styled
     property color colShadow: Appearance.colors.colShadow
-    property color colBackground: Appearance.colors.colPrimaryContainer
-    property color colOnBackground: ColorUtils.mix(Appearance.colors.colSecondary, Appearance.colors.colPrimaryContainer, 0.15)
-    property color colBackgroundInfo: ColorUtils.mix(Appearance.colors.colPrimary, Appearance.colors.colPrimaryContainer, 0.55)
-    property color colHourHand: Appearance.colors.colPrimary
-    property color colMinuteHand: Appearance.colors.colTertiary
-    property color colSecondHand: Appearance.colors.colPrimary
+    property color colBackground: root.styledDial ? WidgetTheme.card : Appearance.colors.colPrimaryContainer
+    property color colOnBackground: root.styledDial ? ColorUtils.mix(WidgetTheme.cardText, WidgetTheme.card, 0.7) : ColorUtils.mix(Appearance.colors.colSecondary, Appearance.colors.colPrimaryContainer, 0.15)
+    property color colBackgroundInfo: root.styledDial ? WidgetTheme.accentText : ColorUtils.mix(Appearance.colors.colPrimary, Appearance.colors.colPrimaryContainer, 0.55)
+    property color colHourHand: root.styledDial ? WidgetTheme.accentText : Appearance.colors.colPrimary
+    property color colMinuteHand: root.styledDial ? WidgetTheme.cardText : Appearance.colors.colTertiary
+    property color colSecondHand: root.styledDial ? WidgetTheme.accent : Appearance.colors.colPrimary
 
     readonly property list<string> clockNumbers: DateTime.time.split(/[: ]/)
     readonly property int clockHour: parseInt(clockNumbers[0]) % 12
@@ -79,7 +80,15 @@ Item {
     }
 
     property bool useSineCookie: Config.options.background.widgets.clock.cookie.useSineCookie
+    WidgetCard {
+        anchors.fill: parent
+        visible: root.styledDial
+        widget: null
+        shadowed: false
+        radius: WidgetTheme.iconShape === "circle" ? width / 2 : (StyleTheme.surface.radiusOuter ?? width / 2)
+    }
     StyledDropShadow {
+        visible: !root.styledDial
         target: root.useSineCookie ? sineCookieLoader : roundedPolygonCookieLoader
 
         RotationAnimation on rotation {
@@ -95,7 +104,7 @@ Item {
         id: sineCookieLoader
         z: 0
         visible: false // The DropShadow already draws it
-        active: root.useSineCookie
+        active: root.useSineCookie && !root.styledDial
         sourceComponent: SineCookie {
             implicitSize: root.implicitSize
             sides: Config.options.background.widgets.clock.cookie.sides
@@ -106,7 +115,7 @@ Item {
         id: roundedPolygonCookieLoader
         z: 0
         visible: false // The DropShadow already draws it
-        active: !root.useSineCookie
+        active: !root.useSineCookie && !root.styledDial
         sourceComponent: MaterialCookie {
             implicitSize: root.implicitSize
             sides: Config.options.background.widgets.clock.cookie.sides
