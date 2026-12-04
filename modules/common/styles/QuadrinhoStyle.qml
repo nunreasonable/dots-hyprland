@@ -58,4 +58,30 @@ StyleValues {
     widgets.icon: QuadrinhoTheme.ink
     widgets.iconContent: QuadrinhoTheme.paper
     widgets.iconShape: "square"
+
+    panels.styled: true
+    panels.text: QuadrinhoTheme.ink
+    panels.textWeak: QuadrinhoTheme.ink
+    panels.card: QuadrinhoTheme.paper
+    panels.cardRadius: 0
+    panels.cardBorderWidth: 2
+    panels.cardBorderColor: QuadrinhoTheme.ink
+    panels.cardDecor: "tone"
+    panels.control: QuadrinhoTheme.paper
+    panels.controlText: QuadrinhoTheme.ink
+    panels.controlRadius: 0
+    panels.controlBorderWidth: 2
+    panels.controlBorderColor: QuadrinhoTheme.ink
+    panels.selected: QuadrinhoTheme.ink
+    panels.selectedText: QuadrinhoTheme.paper
+    panels.selectedKind: "fill"
+    panels.accent: QuadrinhoTheme.ink
+    panels.accentText: QuadrinhoTheme.paper
+    panels.heading: "caption"
+    panels.headingColor: QuadrinhoTheme.ink
+    panels.rule: QuadrinhoTheme.ink
+    panels.switchKind: "box"
+    panels.track: QuadrinhoTheme.paper
+    panels.thumb: QuadrinhoTheme.ink
+    panels.field: QuadrinhoTheme.paper
 }

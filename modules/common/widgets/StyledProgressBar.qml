@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.modules.common.functions
 import QtQuick
 import QtQuick.Controls
 
@@ -13,8 +14,8 @@ ProgressBar {
     property real valueBarWidth: 120
     property real valueBarHeight: 4
     property real valueBarGap: 4
-    property color highlightColor: Appearance?.colors.colPrimary ?? "#685496"
-    property color trackColor: Appearance?.m3colors.m3secondaryContainer ?? "#F1D3F9"
+    property color highlightColor: PanelTheme.styled ? PanelTheme.accent : Appearance?.colors.colPrimary ?? "#685496"
+    property color trackColor: PanelTheme.styled ? ColorUtils.transparentize(PanelTheme.rule, 0.7) : Appearance?.m3colors.m3secondaryContainer ?? "#F1D3F9"
     property bool wavy: false // If true, the progress bar will have a wavy fill effect
     property bool animateWave: true
     property real waveAmplitudeMultiplier: wavy ? 0.5 : 0
@@ -73,7 +74,7 @@ ProgressBar {
                 anchors.left: parent.left
                 width: contentItem.width * root.visualPosition
                 height: contentItem.height
-                radius: height / 2
+                radius: PanelTheme.controlRadius(height / 2)
                 color: root.highlightColor
             }
         }
@@ -82,7 +83,7 @@ ProgressBar {
             anchors.right: parent.right
             width: (1 - root.visualPosition) * parent.width - valueBarGap
             height: parent.height
-            radius: height / 2
+            radius: PanelTheme.controlRadius(height / 2)
             color: root.trackColor
         }
         
@@ -90,7 +91,7 @@ ProgressBar {
             anchors.right: parent.right
             width: valueBarGap
             height: valueBarGap
-            radius: height / 2
+            radius: PanelTheme.controlRadius(height / 2)
             color: root.highlightColor
         }
     }

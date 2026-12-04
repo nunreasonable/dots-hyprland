@@ -276,7 +276,9 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 color: Appearance.m3colors.m3surfaceContainerLow
-                radius: Appearance.rounding.windowRounding - root.contentPadding
+                radius: PanelTheme.cardRadius(Appearance.rounding.windowRounding - root.contentPadding)
+                border.width: PanelTheme.cardBorderWidth
+                border.color: PanelTheme.cardBorderColor
 
                 Item {
                     id: pageArea

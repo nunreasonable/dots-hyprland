@@ -72,6 +72,7 @@ GroupButton {
     verticalPadding: padding
 
     readonly property bool sekaiAccent: toggled && !(altAction && expandedSize)
+    panelStyle: StyleTheme.key !== "aquario" && !QuadrinhoTheme.active
     colBackground: SekaiTheme.active ? "transparent" : Appearance.colors.colLayer2
     colBackgroundHover: SekaiTheme.active ? "transparent" : Appearance.colors.colLayer1Hover
     colBackgroundActive: SekaiTheme.active ? "transparent" : Appearance.colors.colLayer1Active
@@ -82,8 +83,9 @@ GroupButton {
     buttonRadiusPressed: QuadrinhoTheme.active ? 0 : Appearance.rounding.normal
     readonly property bool aquarioWater: StyleTheme.key === "aquario" && toggled && !(altAction && expandedSize) && enabled
     property color colText: StyleTheme.key === "aquario" ? (aquarioWater ? AquarioTheme.onCell : ColorUtils.transparentize(AquarioTheme.text, enabled ? 0 : 0.6)) : SekaiTheme.active ? ColorUtils.transparentize(sekaiAccent ? SekaiTheme.textOnAccent : SekaiTheme.text, enabled ? 0 : 0.6)
+        : root.styleActive ? ColorUtils.transparentize(root.toggled ? PanelTheme.selectedText : PanelTheme.controlText, enabled ? 0 : 0.6)
         : (toggled && !(altAction && expandedSize) && enabled) ? Appearance.colors.colOnPrimary : ColorUtils.transparentize(Appearance.colors.colOnLayer2, enabled ? 0 : 0.7)
-    property color colIcon: StyleTheme.key === "aquario" ? colText : SekaiTheme.active ? ((root.toggled) ? SekaiTheme.textOnAccent : SekaiTheme.text)
+    property color colIcon: StyleTheme.key === "aquario" || root.styleActive ? colText : SekaiTheme.active ? ((root.toggled) ? SekaiTheme.textOnAccent : SekaiTheme.text)
         : expandedSize ? ((root.toggled) ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer3) : colText
 
     SekaiBlock {
@@ -150,7 +152,7 @@ GroupButton {
                 implicitWidth: height
                 radius: root.radius - root.verticalPadding
                 color: {
-                    const baseColor = root.toggled ? (StyleTheme.palette.accent ?? Appearance.colors.colPrimary) : (StyleTheme.surface.fillHover ?? Appearance.colors.colLayer3)
+                    const baseColor = root.styleActive ? ColorUtils.transparentize(root.toggled ? PanelTheme.selectedText : PanelTheme.controlText, 0.88) : root.toggled ? (StyleTheme.palette.accent ?? Appearance.colors.colPrimary) : (StyleTheme.surface.fillHover ?? Appearance.colors.colLayer3)
                     const transparentizeAmount = (root.altAction && root.expandedSize) ? 0 : 1
                     return ColorUtils.transparentize(baseColor, transparentizeAmount)
                 }

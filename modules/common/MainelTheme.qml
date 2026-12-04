@@ -18,7 +18,7 @@ Singleton {
     readonly property color fillDeep: ColorUtils.mix(root.paneDeepBase, root.matugenTint, 0.96)
 
     readonly property color text: root.dark ? "#E9F2EF" : "#1E202B"
-    readonly property color textWeak: root.dark ? "#98A3A9" : "#5C6B69"
+    readonly property color textWeak: root.dark ? "#98A3A9" : "#52605E"
     readonly property color jadeText: root.dark ? "#80E6BD" : "#12806A"
     readonly property color onJade: root.dark ? "#1E202B" : "#10201C"
 

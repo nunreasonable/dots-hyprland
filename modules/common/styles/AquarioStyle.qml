@@ -47,4 +47,21 @@ StyleValues {
     widgets.accentText: AquarioTheme.dark ? AquarioTheme.waterTop : AquarioTheme.waterDeep
     widgets.iconShape: "circle"
     widgets.levels: "water"
+
+    panels.styled: true
+    panels.text: AquarioTheme.text
+    panels.textWeak: AquarioTheme.textWeak
+    panels.card: AquarioTheme.card
+    panels.cardRadius: 18
+    panels.cardDecor: "glass"
+    panels.controlText: AquarioTheme.text
+    panels.controlDecor: "glass"
+    panels.selected: AquarioTheme.cellTop
+    panels.selectedText: AquarioTheme.onCell
+    panels.selectedKind: "water"
+    panels.headingColor: AquarioTheme.text
+    panels.rule: AquarioTheme.rimOuter
+    panels.switchKind: "water"
+    panels.thumb: AquarioTheme.textWeak
+    panels.field: AquarioTheme.card
 }

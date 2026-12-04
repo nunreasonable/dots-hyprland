@@ -3,7 +3,7 @@ import qs.modules.common.widgets
 import QtQuick
 import QtQuick.Layouts
 
-Rectangle {
+StyleCard {
     id: root
 
     property string icon: ""
@@ -11,8 +11,8 @@ Rectangle {
 
     implicitHeight: 32
     implicitWidth: contentRow.implicitWidth + 24
-    radius: Appearance.rounding.full
-    color: Appearance.colors.colLayer1
+    stockRadius: Appearance.rounding.full
+    stockColor: Appearance.colors.colLayer1
 
     RowLayout {
         id: contentRow

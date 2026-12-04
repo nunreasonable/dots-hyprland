@@ -49,7 +49,9 @@ Item {
         color: Appearance.m3colors.m3surfaceContainer
         implicitHeight: 56
         implicitWidth: toolbarLayout.implicitWidth + root.padding * 2
-        radius: height / 2
+        radius: PanelTheme.cardRadius(height / 2)
+        border.width: PanelTheme.cardBorderWidth
+        border.color: PanelTheme.cardBorderColor
 
         MouseArea {
             anchors.fill: parent

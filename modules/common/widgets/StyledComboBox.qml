@@ -20,8 +20,18 @@ ComboBox {
     Layout.fillWidth: true
 
     background: Rectangle {
-        radius: root.buttonRadius
-        color: (root.down && !root.popup.visible) ? root.colBackgroundActive : root.hovered ? root.colBackgroundHover : root.colBackground
+        radius: PanelTheme.controlRadius(root.buttonRadius)
+        color: comboDecor.fills ? "transparent" : (root.down && !root.popup.visible) ? root.colBackgroundActive : root.hovered ? root.colBackgroundHover : PanelTheme.control(root.colBackground)
+        border.width: PanelTheme.controlBorderWidth
+        border.color: PanelTheme.controlBorderColor
+
+        StyleDecor {
+            id: comboDecor
+            kind: PanelTheme.controlDecor
+            radius: parent.radius
+            borderWidth: parent.border.width
+            pressed: root.down
+        }
 
         Behavior on color {
             animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)

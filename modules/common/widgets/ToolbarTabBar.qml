@@ -51,10 +51,16 @@ Item {
     Rectangle {
         id: activeIndicator
         z: 0
-        color: Appearance.colors.colSecondaryContainer
+        color: PanelTheme.styled ? (tabDecor.fills ? "transparent" : PanelTheme.selected) : Appearance.colors.colSecondaryContainer
         implicitWidth: contentItem.children[root.currentIndex]?.implicitWidth ?? 0
         implicitHeight: contentItem.children[root.currentIndex]?.implicitHeight ?? 0
-        radius: height / 2
+        radius: PanelTheme.controlRadius(height / 2)
+        StyleDecor {
+            id: tabDecor
+            kind: PanelTheme.selectedDecor
+            radius: activeIndicator.radius
+            pressed: true
+        }
         // Animation
         property Item targetItem: contentItem.children[root.currentIndex]
         AnimatedTabIndexPair {

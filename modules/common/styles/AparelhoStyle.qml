@@ -105,6 +105,29 @@ StyleValues {
     widgets.iconShape: "square"
     widgets.lcd: true
 
+    panels.styled: true
+    panels.text: legend
+    panels.textWeak: legendFaint
+    panels.card: widgets.card
+    panels.cardRadius: 6
+    panels.cardDecor: "engraved"
+    panels.controlText: legend
+    panels.controlRadius: 6
+    panels.controlDecor: "key"
+    panels.selected: keyDarkFill
+    panels.selectedText: paper
+    panels.selectedKind: "key"
+    panels.accent: jade
+    panels.accentText: "#0E2A22"
+    panels.heading: "engraved"
+    panels.headingCase: "lower"
+    panels.headingColor: legend
+    panels.rule: edgeDark
+    panels.switchKind: "slide"
+    panels.track: keyDarkFill
+    panels.thumb: keyLightFill
+    panels.field: widgets.card
+
     type.ui: "Archivo"
     type.display: "Archivo"
     type.numbers: "DSEG7 Classic"

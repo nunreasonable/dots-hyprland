@@ -1,5 +1,6 @@
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.modules.common.functions
 import QtQuick
 import QtQuick.Layouts
 
@@ -11,7 +12,7 @@ ColumnLayout {
     property string valueText: "—"
     property string percentText: "—"
     property real ratio: 0
-    property color barColor: Appearance.colors.colPrimary
+    property color barColor: PanelTheme.accent
 
     Layout.fillWidth: true
     spacing: 4
@@ -52,8 +53,8 @@ ColumnLayout {
 
         Rectangle {
             anchors.fill: parent
-            radius: height / 2
-            color: Appearance.m3colors.m3secondaryContainer
+            radius: PanelTheme.controlRadius(height / 2)
+            color: PanelTheme.styled ? ColorUtils.transparentize(PanelTheme.rule, 0.7) : Appearance.m3colors.m3secondaryContainer
         }
 
         Rectangle {
@@ -62,7 +63,7 @@ ColumnLayout {
             height: parent.height
             width: Math.max(height, track.width * Math.max(0, Math.min(1, root.ratio)))
             visible: root.ratio > 0
-            radius: height / 2
+            radius: PanelTheme.controlRadius(height / 2)
             color: root.barColor
 
             Behavior on width {

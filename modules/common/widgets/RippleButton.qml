@@ -17,7 +17,13 @@ Button {
     property real buttonRadiusPressed: buttonRadius
     property real buttonEffectiveRadius: root.down ? root.buttonRadiusPressed : root.buttonRadius
     property int rippleDuration: 1200
-    property bool rippleEnabled: true
+    property bool rippleEnabled: !PanelTheme.styled || StyleTheme.smoothMotion
+    property bool styleShape: true
+    readonly property bool styleActive: PanelTheme.styled && root.styleShape
+    readonly property bool styleFilled: root.styleActive && (root.toggled || root.colBackground.a > 0.4)
+    property bool styleSelection: false
+    readonly property bool styleSelected: root.styleFilled && root.styleSelection && root.toggled
+    readonly property bool styleNeutral: root.styleFilled && !root.toggled && PanelTheme.neutral(root.colBackground)
     property var downAction // When left clicking (down)
     property var releaseAction // When left clicking (release)
     property var altAction // When right clicking
@@ -151,10 +157,21 @@ Button {
 
     background: Rectangle {
         id: buttonBackground
-        radius: root.buttonEffectiveRadius
+        radius: root.styleActive ? PanelTheme.controlRadius(root.buttonEffectiveRadius) : root.buttonEffectiveRadius
         implicitHeight: 30
 
-        color: root.buttonColor
+        color: styleDecor.fills ? "transparent" : root.styleSelected ? (root.hovered ? ColorUtils.mix(PanelTheme.selected, PanelTheme.selectedText, 0.9) : PanelTheme.selected) : root.styleNeutral && PanelTheme.tokens.control !== undefined ? (root.hovered ? ColorUtils.mix(PanelTheme.control(root.buttonColor), PanelTheme.controlText, 0.9) : PanelTheme.control(root.buttonColor)) : root.buttonColor
+        border.width: root.styleFilled ? PanelTheme.controlBorderWidth : 0
+        border.color: PanelTheme.controlBorderColor
+
+        StyleDecor {
+            id: styleDecor
+            kind: root.styleSelected ? PanelTheme.selectedDecor : root.styleFilled ? PanelTheme.controlDecor : ""
+            radius: buttonBackground.radius
+            borderWidth: buttonBackground.border.width
+            pressed: root.down || root.toggled
+            capColor: root.styleNeutral || root.styleSelected ? "transparent" : root.buttonColor
+        }
         Behavior on color {
             animation: Appearance?.animation.elementMoveFast.colorAnimation.createObject(this)
         }
@@ -168,7 +185,7 @@ Button {
                     maskSource: Rectangle {
                         width: buttonBackground.width
                         height: buttonBackground.height
-                        radius: root.buttonEffectiveRadius
+                        radius: buttonBackground.radius
                     }
                 }
 

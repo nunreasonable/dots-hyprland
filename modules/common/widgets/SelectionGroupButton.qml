@@ -13,6 +13,8 @@ GroupButton {
     horizontalPadding: 12
     verticalPadding: 8
     bounce: false
+    panelStyle: true
+    readonly property color contentColor: root.toggled ? (root.styleActive ? PanelTheme.selectedText : Appearance.colors.colOnPrimary) : Appearance.colors.colOnSecondaryContainer
     property string buttonIcon
     property bool leftmost: false
     property bool rightmost: false
@@ -36,7 +38,7 @@ GroupButton {
                     anchors.centerIn: parent
                     text: root.buttonIcon
                     iconSize: Appearance.font.pixelSize.larger
-                    color: root.toggled ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSecondaryContainer
+                    color: root.contentColor
                 }
             }
         }
@@ -54,7 +56,7 @@ GroupButton {
             StyledText {
                 id: textItem
                 anchors.centerIn: parent
-                color: root.toggled ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSecondaryContainer
+                color: root.contentColor
                 text: root.buttonText
             }
         }

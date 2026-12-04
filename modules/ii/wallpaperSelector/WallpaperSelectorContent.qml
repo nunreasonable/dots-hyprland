@@ -363,13 +363,13 @@ MouseArea {
             spacing: -4
             z: 1
 
-            Rectangle {
+            StyleCard {
                 Layout.fillHeight: true
                 Layout.margins: 4
                 implicitWidth: quickDirColumnLayout.implicitWidth
                 implicitHeight: quickDirColumnLayout.implicitHeight
-                color: Appearance.colors.colLayer1
-                radius: wallpaperGridBackground.radius - Layout.margins
+                stockColor: Appearance.colors.colLayer1
+                stockRadius: wallpaperGridBackground.radius - Layout.margins
 
                 ColumnLayout {
                     id: quickDirColumnLayout

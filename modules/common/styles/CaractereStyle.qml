@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs.services
 import qs.modules.common
+import qs.modules.common.functions
 
 StyleValues {
     id: root
@@ -65,13 +66,40 @@ StyleValues {
     widgets.accent: root.termAccent
     widgets.accentContent: root.termBg
     widgets.iconShape: "glyph"
+
+    panels.styled: true
+    panels.text: root.termFg
+    panels.textWeak: root.weakInk
+    panels.card: root.termBg
+    panels.cardRadius: 0
+    panels.cardBorderWidth: 1
+    panels.cardBorderColor: root.termWeak
+    panels.control: root.termBg
+    panels.controlText: root.termFg
+    panels.controlRadius: 0
+    panels.controlBorderWidth: 1
+    panels.controlBorderColor: root.termWeak
+    panels.selected: root.termAccent
+    panels.selectedText: root.termBg
+    panels.selectedKind: "fill"
+    panels.accent: root.termAccent
+    panels.accentText: root.termBg
+    panels.heading: "rule"
+    panels.headingCase: "lower"
+    panels.headingColor: root.termAccent
+    panels.rule: root.termWeak
+    panels.switchKind: "box"
+    panels.track: root.termBg
+    panels.thumb: root.termWeak
+    panels.field: root.termBg
+    readonly property color weakInk: ColorUtils.mix(Appearance.m3colors.m3onBackground, Appearance.m3colors.m3background, 0.68)
     readonly property var wallpaperTerm: {
         const c = Appearance.m3colors;
         const colors = [c.m3error, c.m3success, c.m3tertiary, c.m3secondary, c.m3tertiary, c.m3primary];
         const term = {
             "term0": c.m3background,
             "term7": c.m3onBackground,
-            "term8": c.m3outline,
+            "term8": root.weakInk,
             "term15": c.m3onSurface
         };
         colors.forEach((color, i) => {
@@ -81,5 +109,7 @@ StyleValues {
         return term;
     }
 
-    palette.scheme: Object.keys(WindowsTerminalTheme.generatedTermColors ?? {}).length > 0 ? WindowsTerminalTheme.generatedTermColors : root.wallpaperTerm
+    palette.scheme: Object.assign({}, Object.keys(WindowsTerminalTheme.generatedTermColors ?? {}).length > 0 ? WindowsTerminalTheme.generatedTermColors : root.wallpaperTerm, {
+                                      "m3outline": root.weakInk
+                                  })
 }

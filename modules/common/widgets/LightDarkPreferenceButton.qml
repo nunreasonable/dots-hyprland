@@ -16,6 +16,7 @@ RippleButton {
     Layout.fillWidth: true
     colBackground: Appearance.colors.colLayer2
     toggled: Appearance.m3colors.darkmode === dark
+    styleSelection: true
     onClicked: {
         Wallpapers.setMode(dark);
     }
@@ -114,7 +115,7 @@ RippleButton {
             StyledText {
                 Layout.fillWidth: true
                 text: dark ? Translation.tr("Dark") : Translation.tr("Light")
-                color: lightDarkButtonRoot.toggled ? Appearance.m3colors.m3onPrimary : Appearance.colors.colOnLayer2
+                color: lightDarkButtonRoot.styleSelected ? PanelTheme.selectedText : lightDarkButtonRoot.toggled ? Appearance.m3colors.m3onPrimary : Appearance.colors.colOnLayer2
                 horizontalAlignment: Text.AlignHCenter
             }
         }
