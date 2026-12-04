@@ -225,7 +225,7 @@ Item {
         title: Translation.tr("Choose a preset ZIP")
         nameFilters: [Translation.tr("Preset ZIP (*.zip)"), Translation.tr("All files (*)")]
         onAccepted: {
-            Presets.importZip(FileUtils.trimFileProtocol(selectedFile.toString()));
+            Presets.importZip(FileUtils.trimFileProtocol(decodeURIComponent(selectedFile.toString())));
             root.source = "imported";
         }
     }
@@ -235,7 +235,7 @@ Item {
         property string pendingName: ""
         title: Translation.tr("Choose the preview image (a screenshot of your desktop)")
         nameFilters: [Translation.tr("Images (*.png *.jpg *.jpeg *.webp)"), Translation.tr("All files (*)")]
-        onAccepted: Presets.publishWithPreview(previewPickDialog.pendingName, FileUtils.trimFileProtocol(selectedFile.toString()))
+        onAccepted: Presets.publishWithPreview(previewPickDialog.pendingName, FileUtils.trimFileProtocol(decodeURIComponent(selectedFile.toString())))
     }
 
     Connections {
@@ -944,7 +944,7 @@ Item {
             root.importDropHover = false;
             if (!drop.hasUrls || drop.urls.length === 0)
                 return;
-            const cleanPath = FileUtils.trimFileProtocol(drop.urls[0]);
+            const cleanPath = FileUtils.trimFileProtocol(decodeURIComponent(drop.urls[0].toString()));
             if (!cleanPath.toLowerCase().endsWith(".json"))
                 return;
             const base = cleanPath.split("/").pop().replace(/\.json$/i, "");
