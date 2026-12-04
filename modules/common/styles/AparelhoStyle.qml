@@ -41,10 +41,10 @@ StyleValues {
             "m3surfaceContainerHighest": "#44474B",
             "m3onSurface": "#C9CCCE",
             "m3surfaceVariant": "#3A3D40",
-            "m3onSurfaceVariant": "#A2A7AE",
+            "m3onSurfaceVariant": "#B4B9BF",
             "m3inverseSurface": "#C9CCCE",
             "m3inverseOnSurface": "#1D1E20",
-            "m3outline": "#0E0F10",
+            "m3outline": "#B4B9BF",
             "m3outlineVariant": "#3A3D40",
             "m3primary": "#9DA3A8",
             "m3onPrimary": "#15171A",
@@ -71,10 +71,10 @@ StyleValues {
             "m3surfaceContainerHighest": "#A4A8AB",
             "m3onSurface": "#2A2B2E",
             "m3surfaceVariant": "#A4A8AB",
-            "m3onSurfaceVariant": "#43484B",
+            "m3onSurfaceVariant": "#3A3E42",
             "m3inverseSurface": "#2A2B2E",
             "m3inverseOnSurface": "#F2F3F3",
-            "m3outline": "#8E9296",
+            "m3outline": "#3A3E42",
             "m3outlineVariant": "#F2F3F3",
             "m3primary": "#868B8F",
             "m3onPrimary": "#1C1D1F",
@@ -111,7 +111,7 @@ StyleValues {
     property color edgeLight: dark ? "#3A3D40" : "#F2F3F3"
     property color edgeDark: dark ? "#0E0F10" : "#8E9296"
     property color legend: dark ? "#C9CCCE" : "#2A2B2E"
-    property color legendFaint: dark ? "#A2A7AE" : "#43484B"
+    property color legendFaint: dark ? "#B4B9BF" : "#3A3E42"
     property color lcdBg: dark ? "#0F1A17" : "#AEB9A8"
     property color lcdOn: dark ? "#6FF0C8" : "#1C211B"
     property color lcdOff: dark ? "#17251F" : "#A5B09F"
