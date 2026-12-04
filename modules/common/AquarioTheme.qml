@@ -30,7 +30,7 @@ Singleton {
     readonly property int waveDuration: 600
 
     readonly property color text: root.dark ? "#e3f6fb" : "#0d3243"
-    readonly property color textWeak: root.dark ? "#8fb3c2" : "#4f7182"
+    readonly property color textWeak: root.dark ? "#9fc2d1" : "#3f6173"
     readonly property color glass: root.tint(root.dark ? "#0b2030" : "#f3fafd")
     readonly property color glassSolid: root.tint(root.dark ? "#0d2536" : "#eaf6fb")
     readonly property color card: root.dark ? "#14ffffff" : "#a6ffffff"
@@ -40,7 +40,7 @@ Singleton {
     readonly property real glossAlpha: root.dark ? 0.12 : 0.55
     readonly property color waterTop: root.hue(root.dark ? "#7ff0ff" : "#6fe3f2")
     readonly property color waterBottom: root.hue("#1f98c2")
-    readonly property color waterDeep: root.hue(root.dark ? "#1d84a9" : "#1a8ab3")
+    readonly property color waterDeep: root.hue(root.dark ? "#1a7ba0" : "#16789c")
     readonly property color waterSoft: root.hue(root.dark ? "#1b4a60" : "#cdeff7")
     readonly property color jadeTop: root.hue("#6fe3d6")
     readonly property color jadeBottom: root.hue("#25a9c9")
@@ -102,7 +102,7 @@ Singleton {
             m3onPrimary: "#ffffff",
             m3primaryContainer: root.hue("#bdeef8"),
             m3onPrimaryContainer: root.hue("#003548"),
-            m3secondary: root.hue("#3c8aa6"),
+            m3secondary: root.hue("#2f7893"),
             m3onSecondary: "#ffffff",
             m3secondaryContainer: root.waterSoft,
             m3onSecondaryContainer: root.text,

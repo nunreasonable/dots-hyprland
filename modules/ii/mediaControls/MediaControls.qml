@@ -214,12 +214,15 @@ Scope {
                         ColumnLayout {
                             id: placeholderLayout
                             anchors.centerIn: parent
+                            width: Math.min(implicitWidth, root.widgetWidth - placeholderBackground.padding * 2)
 
                             StyledText {
                                 text: Translation.tr("No active player")
                                 font.pixelSize: Appearance.font.pixelSize.large
                             }
                             StyledText {
+                                Layout.fillWidth: true
+                                wrapMode: Text.Wrap
                                 color: Appearance.colors.colSubtext
                                 text: Translation.tr("Make sure your player has MPRIS support\nor try turning off duplicate player filtering")
                                 font.pixelSize: Appearance.font.pixelSize.small
