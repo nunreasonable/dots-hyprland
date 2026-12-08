@@ -103,12 +103,43 @@ Singleton {
                 .map(item => item.entry)
         }
 
-        return Fuzzy.go(search, root._preppedNames(), {
+        const found = Fuzzy.go(search, root._preppedNames(), {
             all: true,
             key: "name"
         }).map(r => {
             return r.obj.entry
         });
+        if (found.length >= 5) return found;
+        return found.concat(root._typoMatches(search, found));
+    }
+
+    function _typoMatches(search, skip) {
+        const tokens = search.toLowerCase().split(/\s+/).filter(t => t.length > 0);
+        if (tokens.length === 0 || tokens.every(t => t.length < 4)) return [];
+        const matches = [];
+        for (const entry of root._list) {
+            if (skip.includes(entry)) continue;
+            const words = entry.name.toLowerCase().split(/[\s\-_.:()]+/).filter(w => w.length > 0);
+            let total = 0;
+            for (const token of tokens) {
+                const allowed = token.length < 4 ? 0 : token.length < 8 ? 1 : 2;
+                let best = allowed + 1;
+                for (const word of words) {
+                    if (word.startsWith(token)) {
+                        best = 0;
+                        break;
+                    }
+                    best = Math.min(best, Levendist.typoDistance(token, word), Levendist.typoDistance(token, word.slice(0, token.length)));
+                }
+                if (best > allowed) {
+                    total = -1;
+                    break;
+                }
+                total += best;
+            }
+            if (total >= 0) matches.push({ entry: entry, total: total });
+        }
+        return matches.sort((a, b) => a.total - b.total || a.entry.name.localeCompare(b.entry.name)).map(m => m.entry);
     }
 
     function iconExists(iconName) {

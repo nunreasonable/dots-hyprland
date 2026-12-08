@@ -49,6 +49,25 @@ function levenshteinDistance(s1, s2) {
     return prev[len2];
 }
 
+function typoDistance(a, b) {
+    const rows = [];
+    for (let i = 0; i <= a.length; i++) {
+        rows.push([i]);
+        for (let j = 1; j <= b.length; j++) {
+            if (i === 0) {
+                rows[i].push(j);
+                continue;
+            }
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            let best = min3(rows[i - 1][j] + 1, rows[i][j - 1] + 1, rows[i - 1][j - 1] + cost);
+            if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
+                best = min2(best, rows[i - 2][j - 2] + 1);
+            rows[i].push(best);
+        }
+    }
+    return rows[a.length][b.length];
+}
+
 function partialRatio(shortS, longS) {
     let lenS = shortS.length;
     let lenL = longS.length;

@@ -14,5 +14,9 @@ Singleton {
     function computeTextMatchScore(...args) {
         return Levendist.computeTextMatchScore(...args)
     }
+
+    function typoDistance(...args) {
+        return Levendist.typoDistance(...args)
+    }
 }
 
