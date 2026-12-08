@@ -32,8 +32,6 @@ Singleton {
             "-Source", source];
         const userAgent = Config.options.networking.userAgent ?? "";
         if (userAgent.length > 0) command.push("-UserAgent", userAgent);
-        const current = Config.options.background.wallpaperPath ?? "";
-        if (current.length > 0) command.push("-Current", current);
         if (source !== "konachan") return command;
         if (SpicyStuff.konachan) command.push("-Spicy");
         if (Config.options.background.konachanOnlyYuri) command.push("-OnlyYuri");

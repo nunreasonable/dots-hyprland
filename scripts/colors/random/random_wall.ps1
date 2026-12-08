@@ -1,7 +1,6 @@
 param(
     [Parameter(Mandatory = $true)][ValidateSet("konachan", "osu")][string]$Source,
     [string]$UserAgent = "",
-    [string]$Current = "",
     [switch]$Spicy,
     [switch]$OnlyYuri,
     [string]$ExtraTags = ""
@@ -93,16 +92,6 @@ try {
 } catch {
     Remove-Item -Force -ErrorAction SilentlyContinue -LiteralPath $part
     throw
-}
-
-$current = $Current.Replace("/", "\")
-foreach ($prefix in @("konachan-", "osu-")) {
-    Get-ChildItem -LiteralPath $dir -File -Filter "$prefix*" |
-        Where-Object { $_.Extension -ne ".part" } |
-        Sort-Object LastWriteTime -Descending |
-        Select-Object -Skip 10 |
-        Where-Object { $_.FullName -ne $current -and $_.FullName -ne $out } |
-        Remove-Item -Force -ErrorAction SilentlyContinue
 }
 
 $out.Replace("\", "/")
