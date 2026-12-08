@@ -98,6 +98,8 @@ Scope {
                 }
                 if (dockApps.requestDockShow)
                     return true;
+                if (Platform.isWindows && Config.options?.dock.hoverToReveal)
+                    return false;
                 return !ToplevelManager.activeToplevel?.activated;
             }
 
