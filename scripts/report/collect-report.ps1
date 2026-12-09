@@ -62,7 +62,7 @@ $runRoot = Join-Path $env:LOCALAPPDATA 'quickshell\run\by-id'
 $logs = @(Get-ChildItem -Path $runRoot -Directory -ErrorAction SilentlyContinue |
     Sort-Object CreationTime -Descending |
     ForEach-Object { Get-Item -LiteralPath (Join-Path $_.FullName 'log.log') -ErrorAction SilentlyContinue } |
-    Where-Object { $_ -and $_.Length -gt 0 -and (ReadHead $_.FullName 5) -match 'shell\.qml' } |
+    Where-Object { $_ -and $_.Length -gt 0 -and (ReadHead $_.FullName 5) -match 'Launching config: "[^"]*[\\/]shell\.qml"' } |
     Select-Object -First 2)
 $index = 0
 foreach ($log in $logs) {
