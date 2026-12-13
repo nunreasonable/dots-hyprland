@@ -1196,6 +1196,11 @@ QtObject {
         },
         {
           page: Translation.tr("Interface"), title: Translation.tr("Wallpaper selector"), icon: "wallpaper", cards: [
+            { type: "combo", key: "wallpaperSelector.style", title: Translation.tr("Selector style"), icon: "view_carousel", options: [
+                { displayName: Translation.tr("Grid"), value: "grid" },
+                { displayName: Translation.tr("Carousel"), value: "carousel" },
+                { displayName: Translation.tr("Fan"), value: "fan" }
+              ], kw: "carousel fan strip color filter skwd-wall liixini" },
             { type: "toggle", key: "wallpaperSelector.useSystemFileDialog", title: Translation.tr("System file picker"), icon: "ad" },
             { type: "toggle", key: "wallpaperSelector.showHomePath", title: Translation.tr("Home in quick access"), icon: "home" },
             { type: "toggle", key: "wallpaperSelector.closeAfterSelection", title: Translation.tr("Close after selection"), icon: "done" },

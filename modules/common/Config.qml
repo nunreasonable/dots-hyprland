@@ -1053,6 +1053,7 @@ Singleton {
             
             property JsonObject wallpaperSelector: JsonObject {
                 property bool useSystemFileDialog: false
+                property string style: "grid"
                 property bool showBlurBackground: false
                 property bool showHomePath: true
                 property string userPath: ""

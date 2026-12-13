@@ -2267,6 +2267,23 @@ ContentPage {
             title: Translation.tr("Wallpaper selector")
 
             GroupedList {
+                ConfigSelectionArray {
+                    text: Translation.tr("Style")
+                    icon: "view_carousel"
+                    currentValue: Config.options.wallpaperSelector.style
+                    onSelected: newValue => { Config.options.wallpaperSelector.style = newValue }
+                    options: [
+                        { displayName: Translation.tr("Grid"), icon: "grid_view", value: "grid" },
+                        { displayName: Translation.tr("Carousel"), icon: "view_carousel", value: "carousel" },
+                        { displayName: Translation.tr("Fan"), icon: "filter_tilt_shift", value: "fan" }
+                    ]
+                }
+                W.StyledText {
+                    Layout.fillWidth: true
+                    wrapMode: Text.Wrap
+                    color: Appearance.colors.colSubtext
+                    text: Translation.tr("Carousel shows the folder as a strip across the screen, Fan spreads it in slices over the whole screen. Both preview each wallpaper as you scroll and can filter by color. Inspired by skwd-wall by liixini")
+                }
                 ConfigSwitch {
                     buttonIcon: "ad"
                     text: Translation.tr('Use system file picker')
