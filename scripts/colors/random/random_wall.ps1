@@ -3,7 +3,8 @@ param(
     [string]$UserAgent = "",
     [switch]$Spicy,
     [switch]$OnlyYuri,
-    [string]$ExtraTags = ""
+    [string]$ExtraTags = "",
+    [string]$Dir = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -30,7 +31,7 @@ trap {
     exit 1
 }
 
-$dir = Join-Path ([Environment]::GetFolderPath("MyPictures")) "Wallpapers"
+$dir = if ($Spicy -and $Dir.Trim() -ne "") { $Dir.Trim() } else { Join-Path ([Environment]::GetFolderPath("MyPictures")) "Wallpapers" }
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 
 $web = @{ UseBasicParsing = $true }

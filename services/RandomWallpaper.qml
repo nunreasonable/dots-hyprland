@@ -33,7 +33,7 @@ Singleton {
         const userAgent = Config.options.networking.userAgent ?? "";
         if (userAgent.length > 0) command.push("-UserAgent", userAgent);
         if (source !== "konachan") return command;
-        if (SpicyStuff.konachan) command.push("-Spicy");
+        if (SpicyStuff.konachan) command.push("-Spicy", "-Dir", Config.options.wallpaperSelector.wppSpicyFolder);
         if (Config.options.background.konachanOnlyYuri) command.push("-OnlyYuri");
         const extra = SpicyStuff.extraTags();
         if (extra.length > 0) command.push(`-ExtraTags:${extra.join(" ")}`);
