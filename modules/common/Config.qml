@@ -762,6 +762,7 @@ Singleton {
             property JsonObject windowsPort: JsonObject {
                 property int pinsVersion: 0
                 property bool taskbarHoverOnly: true
+                property bool taskbarHidden: false
                 property bool nativeTaskbar: false
                 property bool backgroundBehindIcons: true
                 property bool ownWallpaper: false

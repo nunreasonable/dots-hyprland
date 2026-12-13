@@ -1075,7 +1075,7 @@ ContentPage {
                 }
                 ConfigSwitch {
                     buttonIcon: "web_traffic"
-                    enabled: !Config.options.windowsPort.nativeTaskbar
+                    enabled: !Config.options.windowsPort.nativeTaskbar && !Config.options.windowsPort.taskbarHidden
                     text: Translation.tr("Show only when the cursor touches its screen edge")
                     checked: Config.options.windowsPort.taskbarHoverOnly
                     onCheckedChanged: {
@@ -1083,6 +1083,18 @@ ContentPage {
                     }
                     W.StyledToolTip {
                         text: Translation.tr("Keeps Windows from bringing the taskbar up when an app flashes or nothing else is focused.\nTurns on the taskbar's auto-hide while enabled. Turn it off to keep the taskbar on screen together with ii's bar.")
+                    }
+                }
+                ConfigSwitch {
+                    buttonIcon: "visibility_off"
+                    enabled: !Config.options.windowsPort.nativeTaskbar
+                    text: Translation.tr("Hide it completely")
+                    checked: Config.options.windowsPort.taskbarHidden
+                    onCheckedChanged: {
+                        Config.options.windowsPort.taskbarHidden = checked;
+                    }
+                    W.StyledToolTip {
+                        text: Translation.tr("Keeps the Windows taskbar hidden on every screen, even when the cursor touches its edge. Turn it off to get the taskbar back")
                     }
                 }
             }

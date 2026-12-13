@@ -2346,7 +2346,8 @@ QtObject {
         {
           page: Translation.tr("System"), title: Translation.tr("Windows taskbar"), icon: "toolbar", os: "windows", cards: [
             { type: "toggle", key: "windowsPort.nativeTaskbar", title: Translation.tr("Use the Windows taskbar instead of ii's bar"), icon: "dock_to_bottom" },
-            { type: "toggle", key: "windowsPort.taskbarHoverOnly", title: Translation.tr("Show only when the cursor touches its screen edge"), icon: "web_traffic", when: () => !Config.options.windowsPort.nativeTaskbar }
+            { type: "toggle", key: "windowsPort.taskbarHoverOnly", title: Translation.tr("Show only when the cursor touches its screen edge"), icon: "web_traffic", when: () => !Config.options.windowsPort.nativeTaskbar && !Config.options.windowsPort.taskbarHidden },
+            { type: "toggle", key: "windowsPort.taskbarHidden", title: Translation.tr("Hide it completely"), icon: "visibility_off", when: () => !Config.options.windowsPort.nativeTaskbar }
           ]
         },
         {
