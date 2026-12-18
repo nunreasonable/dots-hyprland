@@ -465,7 +465,7 @@ ContentPage {
                         onCheckedChanged: {
                             Config.options.windowsPort.tiling.scrolling.animate = checked;
                         }
-                        StyledToolTip {
+                        W.StyledToolTip {
                             text: Translation.tr("Windows slide to their new place when the strip scrolls or columns move")
                         }
                     }
