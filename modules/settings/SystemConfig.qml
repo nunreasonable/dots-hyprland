@@ -412,6 +412,18 @@ ContentPage {
                     ]
                 }
             }
+
+            ConfigSwitch {
+                buttonIcon: "animation"
+                text: Translation.tr("Animate columns")
+                checked: Config.options.windowsPort.tiling.scrolling.animate
+                onCheckedChanged: {
+                    Config.options.windowsPort.tiling.scrolling.animate = checked;
+                }
+                StyledToolTip {
+                    text: Translation.tr("Windows slide to their new place when the strip scrolls or columns move")
+                }
+            }
         }
 
         ContentSubsection {

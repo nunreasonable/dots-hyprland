@@ -793,6 +793,7 @@ Singleton {
                         property real columnWidth: 0.5
                         property list<real> widthPresets: [1 / 3, 0.5, 2 / 3, 1]
                         property string center: "overflow"
+                        property bool animate: true
                     }
                 }
                 property JsonObject decoration: JsonObject {

@@ -202,6 +202,12 @@ ShellRoot {
     }
     Binding {
         when: Platform.isWindows && Config.ready && WindowsNative.ready
+        target: WindowsNative.tiling
+        property: "scrollingAnimate"
+        value: Config.options.windowsPort.tiling.scrolling.animate
+    }
+    Binding {
+        when: Platform.isWindows && Config.ready && WindowsNative.ready
         target: WindowsNative.windowManager
         property: "borders"
         value: Config.options.hyprland.general.borderSize <= 0 ? "none" : Config.options.hyprland.general.borderColor.enable ? "colors" : "system"

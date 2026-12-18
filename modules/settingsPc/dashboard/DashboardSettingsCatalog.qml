@@ -2435,7 +2435,9 @@ QtObject {
                       { displayName: Translation.tr("When it doesn't fit"), icon: "fit_screen", value: "overflow" },
                       { displayName: Translation.tr("Always"), icon: "align_horizontal_center", value: "always" },
                       { displayName: Translation.tr("Never"), icon: "align_horizontal_left", value: "never" }
-                  ] }
+                  ] },
+                { type: "toggle", key: "windowsPort.tiling.scrolling.animate", title: Translation.tr("Animate columns"), icon: "animation",
+                  kw: "scrolling animation slide transition niri" }
             ]
         },
         {
