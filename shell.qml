@@ -114,13 +114,13 @@ ShellRoot {
         when: Platform.isWindows && Config.ready && WindowsNative.ready
         target: WindowsNative.tiling
         property: "gapsIn"
-        value: Config.options.windowsPort.tiling.gapsIn
+        value: Config.options.windowsPort.gameMode.enable ? 0 : Config.options.windowsPort.tiling.gapsIn
     }
     Binding {
         when: Platform.isWindows && Config.ready && WindowsNative.ready
         target: WindowsNative.tiling
         property: "gapsOut"
-        value: Config.options.windowsPort.tiling.gapsOut
+        value: Config.options.windowsPort.gameMode.enable ? 0 : Config.options.windowsPort.tiling.gapsOut
     }
     Binding {
         when: Platform.isWindows && Config.ready && WindowsNative.ready
