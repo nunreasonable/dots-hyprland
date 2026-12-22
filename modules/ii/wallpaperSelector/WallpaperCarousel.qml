@@ -24,6 +24,7 @@ FocusScope {
     readonly property real cardHeight: Math.max(120, stripArea.height)
     readonly property real narrowWidth: Math.round(root.cardHeight * 0.3)
     readonly property real focusWidth: Math.round(Math.min(root.cardHeight * 16 / 9, root.width * 0.5))
+    readonly property real dpr: (QsWindow.window as QsWindow)?.devicePixelRatio ?? 1
     readonly property string stripThumbnailSize: Images.thumbnailSizeNameForDimensions(root.focusWidth, root.cardHeight)
     readonly property string currentTargetPath: Wallpapers.desktopWallpaperFor(Wallpapers.selectorDesktopId) || Config.options.background.wallpaperPath
     readonly property bool inSpicyDir: Wallpapers.isInSpicyFolder(Wallpapers.effectiveDirectory)
@@ -302,6 +303,7 @@ FocusScope {
                                 generateThumbnail: Platform.isWindows
                                 sourcePath: wedge.isImage ? wedge.modelData.filePath : ""
                                 thumbnailSizeName: "xx-large"
+                                sourceSize: Qt.size(fanArea.radius * root.dpr, fanArea.radius * root.dpr)
                                 cache: false
                                 fillMode: Image.PreserveAspectCrop
                             }
@@ -615,6 +617,7 @@ FocusScope {
                                 generateThumbnail: Platform.isWindows
                                 sourcePath: card.modelData.filePath
                                 thumbnailSizeName: root.stripThumbnailSize
+                                sourceSize: Qt.size(root.focusWidth * root.dpr, root.cardHeight * root.dpr)
                                 cache: false
                                 fillMode: Image.PreserveAspectCrop
                                 clip: true
