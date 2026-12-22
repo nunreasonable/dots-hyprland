@@ -63,6 +63,41 @@ Singleton {
         }
     }
 
+    readonly property string windowsLensScript: FileUtils.trimFileProtocol(`${Directories.scriptPath}/images/lens-search.ps1`)
+    property string _lensPage: ""
+
+    function searchWithLens(imagePath, pagePath) {
+        lensPageCleanup.stop();
+        if (root._lensPage !== "" && root._lensPage !== pagePath) root.removeWindowsTemp(root._lensPage);
+        root._lensPage = pagePath;
+        lensProc.exec(["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
+            "-File", root.windowsLensScript, "-Image", imagePath, "-Page", pagePath]);
+    }
+
+    Process {
+        id: lensProc
+        stderr: StdioCollector { id: lensErr }
+        onExited: (exitCode) => {
+            if (exitCode === 0) {
+                lensPageCleanup.restart();
+                return;
+            }
+            console.warn("[Region Selector] Google Lens search failed:", lensErr.text.trim());
+            root.removeWindowsTemp(root._lensPage);
+            root._lensPage = "";
+            Notifications.sendDesktop(Translation.tr("Image search failed"), Translation.tr("Could not prepare the screenshot for Google Lens"));
+        }
+    }
+
+    Timer {
+        id: lensPageCleanup
+        interval: 60000
+        onTriggered: {
+            root.removeWindowsTemp(root._lensPage);
+            root._lensPage = "";
+        }
+    }
+
     function timestampForFilename() {
         const d = new Date();
         const pad = n => String(n).padStart(2, "0");
@@ -106,6 +141,10 @@ Singleton {
             case ScreenshotAction.Action.Search: {
                 const searchPath = `${screenshotPath}-search.png`;
                 if (WindowsNative.screenshot.cropToFile(screenshotPath, rx, ry, rw, rh, searchPath)) {
+                    if (root.imageSearchEngineBaseUrl.includes("lens.google.com")) {
+                        root.searchWithLens(searchPath, `${screenshotPath}-lens.html`);
+                        break;
+                    }
                     const psCommand = `$resp = curl.exe -s -F "files[]=@${searchPath}" ${root.fileUploadApiEndpoint} | ConvertFrom-Json; `
                         + `Start-Process ("${root.imageSearchEngineBaseUrl}" + $resp.files[0].url); `
                         + `Remove-Item -Force '${searchPath}'`;
