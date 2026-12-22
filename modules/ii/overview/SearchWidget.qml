@@ -18,6 +18,7 @@ Item { // Wrapper
     readonly property string xdgConfigHome: Directories.config
     readonly property int typingDebounceInterval: 200
     readonly property int typingResultLimit: 15 // Should be enough to cover the whole view
+    readonly property int maxResults: 50
 
     property string searchingText: LauncherSearch.query
     property bool showResults: searchingText != ""
@@ -220,7 +221,7 @@ Item { // Wrapper
                     id: debounceTimer
                     interval: root.typingDebounceInterval
                     onTriggered: {
-                        resultModel.values = LauncherSearch.results ?? [];
+                        resultModel.values = (LauncherSearch.results ?? []).slice(0, root.maxResults);
                     }
                 }
 

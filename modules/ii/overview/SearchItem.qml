@@ -215,8 +215,8 @@ RippleButton {
                     }
                 }
                 Loader { // Checkmark for copied clipboard entry
-                    visible: root.cliphistRawString !== "" && itemName == Quickshell.clipboardText
-                    active: root.cliphistRawString !== "" && itemName == Quickshell.clipboardText
+                    visible: root.cliphistRawString !== "" && root.itemName == Quickshell.clipboardText
+                    active: root.cliphistRawString !== "" && root.itemName == Quickshell.clipboardText
                     sourceComponent: Rectangle {
                         implicitWidth: activeText.implicitHeight
                         implicitHeight: activeText.implicitHeight
