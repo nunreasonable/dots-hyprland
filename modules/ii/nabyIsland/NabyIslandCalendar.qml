@@ -9,7 +9,10 @@ Item {
     id: root
 
     property int monthShift: 0
-    readonly property var viewingDate: CalendarLayout.getDateInXMonthsTime(root.monthShift)
+    readonly property var viewingDate: {
+        DateTime.date;
+        return CalendarLayout.getDateInXMonthsTime(root.monthShift);
+    }
     readonly property var calendarLayout: CalendarLayout.getCalendarLayout(root.viewingDate, root.monthShift === 0)
     property var selectedDate: new Date()
     readonly property bool eventsShown: CalendarEvents.available
