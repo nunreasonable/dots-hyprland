@@ -25,6 +25,7 @@ Singleton {
             "text": action.text,
         })) ?? []
         property bool popup: false
+        property bool unread: false
         property bool isTransient: notification?.hints.transient ?? false
         property string appIcon: notification?.appIcon ?? ""
         property string appName: notification?.appName ?? ""
@@ -80,7 +81,7 @@ Singleton {
     }
 
     property bool silent: false
-    property int unread: 0
+    readonly property int unread: list.filter((notif) => notif.unread).length
     readonly property int storedLimit: Platform.isWindows ? 200 : 0
     property var filePath: Directories.notificationsPath
     property list<Notif> list: []
@@ -202,6 +203,7 @@ Singleton {
                 "notification": notification,
                 "time": Date.now(),
                 "popup": !root.popupInhibited,
+                "unread": !root.popupInhibited,
             });
 			root.list = root.trimmedList([...root.list, newNotifObject]);
 
@@ -214,7 +216,6 @@ Singleton {
                         "interval": notification.expireTimeout < 0 ? (Config?.options.notifications.timeout ?? 7000) : notification.expireTimeout,
                     });
                 }
-                root.unread++;
             }
             root.notify(newNotifObject);
             // console.log(notifToString(newNotifObject));
@@ -231,7 +232,9 @@ Singleton {
     }
 
     function markAllRead() {
-        root.unread = 0;
+        root.list.forEach((notif) => {
+            notif.unread = false;
+        });
     }
 
     function discardNotification(id) {
