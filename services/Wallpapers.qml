@@ -174,6 +174,7 @@ Singleton {
     function followSystemWallpaper() {
         const wn = WindowsNative.wallpaper;
         if (!wn || !Config.ready || Config.options.windowsPort.ownWallpaper) return;
+        root._pushSystemWallpaper();
         const current = wn.currentWallpaper();
         if (!current || current.length === 0) return;
         const normalized = path => FileUtils.trimFileProtocol(path).replace(/\\/g, "/").toLowerCase();
@@ -438,17 +439,16 @@ Singleton {
             return;
         }
 
-        if (applyToSystem && !AutoTheme.followingWindows) wn.setDarkMode(darkMode);
+        if (applyToSystem && !AutoTheme.followingWindows && wn.isDarkMode() !== darkMode) wn.setDarkMode(darkMode);
 
         if (hasPath) {
             const target = videoPath.length > 0 ? videoPath : path;
             const changed = root.normalizedPath(target) !== root.normalizedPath(Config.options.background.wallpaperPath);
             const desktopKeepsOwn = root.desktopWallpapersActive && (root.systemDrawsWallpaper || root._nativeDesktopWallpapers) && root.currentDesktopWallpaper !== "";
             if (applyToSystem && !desktopKeepsOwn) {
-                wn.setWallpaper(path, root.systemDrawsWallpaper);
-                root._systemWallpaper = path;
-                root._systemShowsOwn = false;
-                if (root._desktopWallpapersSynced) desktopSyncTimer.restart();
+                root._pendingSystemWallpaper = path;
+                systemPushTimer.interval = GlobalStates.wallpaperSelectorOpen && Config.options.wallpaperSelector.closeAfterSelection ? 300 : 0;
+                systemPushTimer.restart();
             }
             Config.options.background.wallpaperPath = target;
             if (videoPath.length > 0) Config.options.background.thumbnailPath = path;
@@ -502,6 +502,31 @@ Singleton {
         }
     }
 
+    property string _pendingSystemWallpaper: ""
+
+    Timer {
+        id: systemPushTimer
+        onTriggered: root._pushSystemWallpaper()
+    }
+
+    function _pushSystemWallpaper() {
+        systemPushTimer.stop();
+        const wn = WindowsNative.wallpaper;
+        const path = root._pendingSystemWallpaper;
+        if (!wn || path === "") return;
+        root._pendingSystemWallpaper = "";
+        root._systemWallpaper = path;
+        root._systemShowsOwn = false;
+        if (Config.options.windowsPort.ownWallpaper && !root.desktopWallpapersActive && !root._desktopWallpapersSynced) {
+            wn.setWallpaperInBackground(path);
+            return;
+        }
+        const started = Date.now();
+        wn.setWallpaper(path, root.systemDrawsWallpaper);
+        console.info(`[Wallpapers] Windows took ${Date.now() - started} ms to change the wallpaper`);
+        if (root._desktopWallpapersSynced) desktopSyncTimer.restart();
+    }
+
     property bool _nativeDesktopWallpapers: false
     property bool _desktopWallpapersSynced: false
     property bool _desktopSyncChecked: false
@@ -534,6 +559,10 @@ Singleton {
     function _syncDesktopWallpapers() {
         const wn = WindowsNative.wallpaper;
         if (!wn || !Config.ready || !root._shellProcess) return;
+        if (root._pendingSystemWallpaper !== "") {
+            desktopSyncTimer.restart();
+            return;
+        }
         const active = root.desktopWallpapersActive;
         if (!active && !root._desktopWallpapersSynced) return;
         const main = root.stillPath;
@@ -547,6 +576,7 @@ Singleton {
     function _syncSystemWallpaper() {
         const wn = WindowsNative.wallpaper;
         if (!wn || !Config.ready || !root._shellProcess || !root._desktopSyncChecked || root._nativeDesktopWallpapers) return;
+        root._pushSystemWallpaper();
         const main = root.stillPath;
         if (!main || root.isVideoPath(main)) return;
         if (root._systemWallpaper === "") {
