@@ -219,13 +219,17 @@ Scope {
                     // Round decorators
                     Loader {
                         id: roundDecorators
+                        readonly property real sideInset: Platform.isWindows && Config.options.bar.showFrame ? Config.options.bar.frameThickness : 0
+                        readonly property real cornerSize: Math.max(0, Appearance.rounding.screenRounding - roundDecorators.sideInset)
                         anchors {
                             left: parent.left
                             right: parent.right
+                            leftMargin: roundDecorators.sideInset
+                            rightMargin: roundDecorators.sideInset
                             top: barContent.bottom
                             bottom: undefined
                         }
-                        height: Appearance.rounding.screenRounding
+                        height: roundDecorators.cornerSize
                         active: (showBarBackground && Config.options.bar.cornerStyle === 0 && !barContent.centerOnly)
                             || Config.options.bar.cornerStyle === 4 || Config.options.bar.cornerStyle === 6
 
@@ -244,7 +248,7 @@ Scope {
                         }
 
                         sourceComponent: Item {
-                            implicitHeight: Appearance.rounding.screenRounding
+                            implicitHeight: roundDecorators.cornerSize
                             readonly property color decoratorColor: (!showBarBackground && Config.options.bar.cornerStyle !== 4 && Config.options.bar.cornerStyle !== 6) ? "transparent" : Config.options.bar.followFrameColor ? Appearance.getColorFromName(Config.options.bar.frameColor) : Appearance.colors.colLayer0
                             RoundCorner {
                                 id: leftCorner
@@ -255,7 +259,7 @@ Scope {
                                     left: parent.left
                                 }
 
-                                implicitSize: Appearance.rounding.screenRounding
+                                implicitSize: roundDecorators.cornerSize
                                 color: parent.decoratorColor
 
                                 corner: RoundCorner.CornerEnum.TopLeft
@@ -275,7 +279,7 @@ Scope {
                                     top: !Config.options.bar.bottom ? parent.top : undefined
                                     bottom: Config.options.bar.bottom ? parent.bottom : undefined
                                 }
-                                implicitSize: Appearance.rounding.screenRounding
+                                implicitSize: roundDecorators.cornerSize
                                 color: parent.decoratorColor
 
                                 corner: RoundCorner.CornerEnum.TopRight

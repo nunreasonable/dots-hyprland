@@ -62,6 +62,7 @@ Singleton {
     property bool workspaceShowNumbers: false
     property bool barStyleEditorOpen: false
     property bool barCenterOnly: false
+    property bool dockPinned: false
     property bool diSessionOpen: false
     property string osdIndicatorType: "volume"
     property var frameHover: ({})

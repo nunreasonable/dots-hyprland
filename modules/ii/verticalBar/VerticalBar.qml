@@ -109,6 +109,7 @@ Scope {
                 margins {
                     left: Config.options.bar.bottom ? 0 : barRoot.frameInset
                     right: Config.options.bar.bottom ? barRoot.frameInset : 0
+                    bottom: -BarLayouts.pinnedDockZone(barRoot.screen?.name ?? "")
                 }
 
                 // Include in focus grab

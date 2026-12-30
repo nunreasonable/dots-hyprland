@@ -109,6 +109,12 @@ Singleton {
         return zone;
     }
 
+    function pinnedDockZone(screenName) {
+        if (!Platform.isWindows || !GlobalStates.dockPinned || GlobalStates.screenLocked || DockStyle.position !== "bottom")
+            return 0;
+        return root.onList(Config.options.dock.screenList, screenName) ? DockStyle.zone : 0;
+    }
+
     function frameVisibleFor(side) {
         if (!Config.options.bar.showFrame)
             return false;

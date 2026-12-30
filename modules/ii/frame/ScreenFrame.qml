@@ -135,7 +135,7 @@ Scope {
             }
             margins {
                 top: (!edgeLoader.horizontal && !edgeLoader.barSide) ? -edgeLoader.zone("top") : 0
-                bottom: (!edgeLoader.horizontal && !edgeLoader.barSide) ? -edgeLoader.zone("bottom") : 0
+                bottom: (!edgeLoader.horizontal && !edgeLoader.barSide) ? -edgeLoader.zone("bottom") - BarLayouts.pinnedDockZone(edgeLoader.screenModel?.name ?? "") : 0
                 left: (edgeLoader.horizontal && !edgeLoader.barSide) ? -edgeLoader.zone("left") : 0
                 right: (edgeLoader.horizontal && !edgeLoader.barSide) ? -edgeLoader.zone("right") : 0
             }

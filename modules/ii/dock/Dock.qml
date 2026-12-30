@@ -58,8 +58,22 @@ Scope {
     }
 
     Connections {
+        target: Config.options.bar
+        function onShowFrameChanged() {
+            root.ready = false
+            barSettleTimer.restart()
+        }
+    }
+
+    Connections {
         target: GlobalStates
         function onBarOpenChanged() { barSettleTimer.restart() }
+    }
+
+    Binding {
+        target: GlobalStates
+        property: "dockPinned"
+        value: root.pinned && root.ready
     }
 
     Variants {
