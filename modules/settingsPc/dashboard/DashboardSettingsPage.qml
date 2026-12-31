@@ -5,6 +5,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
+import qs.modules.settings.search
 
 Item {
     id: root
@@ -26,6 +27,7 @@ Item {
         id: catalog
     }
 
+    readonly property QtObject settingsCatalog: catalog
     readonly property string group: GlobalStates.dashboardGroup
 
     readonly property var groupDefs: {
@@ -40,47 +42,34 @@ Item {
             { name: Translation.tr("Services"), icon: "settings", container: mix(c.colSecondaryContainer, c.colTertiaryContainer), onContainer: mix(c.colOnSecondaryContainer, c.colOnTertiaryContainer), accent: mix(c.colSecondary, c.colTertiary), onAccent: mix(c.colOnSecondary, c.colOnTertiary) },
             { name: Translation.tr("Profile"), icon: "account_circle", container: Appearance.m3colors.m3surfaceContainerHigh, onContainer: Appearance.m3colors.m3onSurface, accent: c.colPrimary, onAccent: c.colOnPrimary }
         ];
-        return list.filter(g => root.osAllowed(g.os));
-    }
-
-    readonly property var matchedGroups: {
-        const set = {};
-        if (tokens.length > 0)
-            matches(tokens).forEach(e => {
-                set[e.group] = true;
-            });
-        return set;
+        return list.filter(g => catalog.osAllowed(g.os));
     }
 
     readonly property var railGroups: [Object.assign({ id: "", count: 0 }, {
             name: Translation.tr("All"), icon: "apps",
             container: Appearance.m3colors.m3surfaceContainerHighest, onContainer: Appearance.m3colors.m3onSurface,
             accent: Appearance.m3colors.m3onSurface, onAccent: Appearance.m3colors.m3surface
-        })].concat(groupDefs.map(g => Object.assign({ id: g.name, count: allEntries.filter(e => e.kind === "card" && e.group === g.name && isVisibleEntry(e)).length }, g)))
+        })].concat(groupDefs.map(g => Object.assign({ id: g.name, count: root.searching ? (results.item?.counts[g.name] ?? 0) : allEntries.filter(e => e.kind === "card" && e.group === g.name && catalog.isVisibleEntry(e)).length }, g)))
 
     readonly property var railDimmed: {
         const dim = {};
-        if (tokens.length > 0)
+        if (root.searching)
             railGroups.forEach(g => {
                 if (g.id !== "")
-                    dim[g.id] = !matchedGroups[g.id];
+                    dim[g.id] = g.count === 0;
             });
         return dim;
     }
 
     readonly property var groupSections: {
-        if (group === "" || tokens.length > 0)
+        if (group === "" || root.searching)
             return [];
         const list = [];
         catalog.sections.forEach((section, si) => {
-            if ((section.page ?? "") === group && isVisibleEntry({ requires: section.requires ?? "", when: section.when, os: section.os }))
+            if ((section.page ?? "") === group && catalog.isVisibleEntry({ requires: section.requires ?? "", when: section.when, os: section.os }))
                 list.push({ index: si, title: section.title });
         });
         return list;
-    }
-
-    function osAllowed(os) {
-        return !os || (os === "windows") === Platform.isWindows;
     }
 
     function spanOf(entry) {
@@ -119,104 +108,18 @@ Item {
         return [2, 1];
     }
 
-    readonly property var heroEntries: catalog.heroes
-
     readonly property var allEntries: {
         const list = [];
-        heroEntries.forEach(e => list.push(Object.assign({ kind: "card", hero: true, group: e.section }, e)));
+        catalog.heroEntries.forEach(e => list.push(e));
         catalog.sections.forEach((section, si) => {
             list.push({ id: "section:" + si, kind: "header", requires: section.requires ?? "", when: section.when, os: section.os, title: section.title, icon: section.icon, page: section.page ?? "", group: section.page ?? "", section: section.title, sectionIndex: si, count: section.cards.length });
-            section.cards.forEach((card, ci) => list.push(Object.assign({
-                kind: "card", ordered: section.ordered ?? false, requires: section.requires ?? "", group: section.page ?? "", section: section.title, sectionIndex: si, kw: ""
-            }, card, {
-                id: "card:" + si + ":" + ci + ":" + (card.key ?? card.pageId ?? ""),
-                when: card.when ?? section.when,
-                os: card.os ?? section.os,
-                section: section.title,
-                pageSection: card.type === "page" ? (card.section ?? "") : ""
-            })));
+            section.cards.forEach((card, ci) => list.push(catalog.entryOf(section, si, card, ci)));
         });
-        const heroGroups = {};
-        heroEntries.forEach(e => {
-            heroGroups[e.section] = (heroGroups[e.section] ?? 0) + 1;
-        });
-        Object.keys(heroGroups).forEach(name => list.push({
-            id: "hsection:" + name, kind: "header", searchOnly: true, requires: "",
-            title: name, icon: name === Translation.tr("Desktop") ? "texture" : name === Translation.tr("Bar") ? "toast" : name === Translation.tr("System") ? "computer" : name === Translation.tr("General") ? "browse" : "bottom_app_bar",
-            page: name, group: name, section: name, count: heroGroups[name]
-        }));
-        return list.map(e => Object.assign(e, {
+        return list.map(e => Object.assign({}, e, {
             shape: shapePool[Math.floor(Math.random() * shapePool.length)],
             travelX: (Math.random() - 0.5) * 500,
             travelY: (Math.random() - 0.5) * 400
         }));
-    }
-
-    readonly property var usedWidgets: {
-        const layouts = Config.options.bar.layouts;
-        return Array.from(layouts.leftLayout).concat(Array.from(layouts.middleLayout), Array.from(layouts.rightLayout));
-    }
-
-    function isVisibleEntry(e) {
-        if (!osAllowed(e.os))
-            return false;
-        if (typeof e.when === "function" && !e.when())
-            return false;
-        return !e.requires || usedWidgets.includes(e.requires);
-    }
-
-    function normalized(text) {
-        return String(text ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[_\-.:/]+/g, " ");
-    }
-
-    function scoreToken(key, token) {
-        const index = key.indexOf(token);
-        if (index >= 0) {
-            const wordStart = index === 0 || key.charAt(index - 1) === " ";
-            return 200 + (wordStart ? 60 : 0) - Math.min(index, 40) + Math.min(token.length, 12);
-        }
-        if (token.length < 3)
-            return -1;
-        let position = 0;
-        let gaps = 0;
-        let last = -1;
-        for (let i = 0; i < token.length; i++) {
-            const found = key.indexOf(token.charAt(i), position);
-            if (found < 0)
-                return -1;
-            if (last >= 0)
-                gaps += found - last - 1;
-            last = found;
-            position = found + 1;
-        }
-        return Math.max(1, 100 - gaps * 3 - token.length);
-    }
-
-    function scoreItem(key, tokens) {
-        let total = 0;
-        for (const token of tokens) {
-            const score = scoreToken(key, token);
-            if (score < 0)
-                return -1;
-            total += score;
-        }
-        return total;
-    }
-
-    function matches(tokens) {
-        const scored = [];
-        allEntries.forEach(e => {
-            if (e.kind !== "card" || (e.hero && e.type === "toggle" && !e.searchable) || !isVisibleEntry(e))
-                return;
-            const key = normalized([e.title, e.section, e.kw, e.key ?? ""].join(" "));
-            const score = scoreItem(key, tokens);
-            if (score < 0)
-                return;
-            const sectionScore = scoreItem(normalized(e.section ?? ""), tokens);
-            scored.push({ entry: e, score: sectionScore >= 0 ? score + 1000 : score });
-        });
-        scored.sort((a, b) => b.score - a.score);
-        return scored.map(s => s.entry);
     }
 
     function isEnableCard(card) {
@@ -299,50 +202,31 @@ Item {
         return placed;
     }
 
-    function computeLayout(tokens) {
+    function computeLayout() {
         const items = [];
-        if (tokens.length > 0) {
-            const groups = {};
-            const order = [];
-            matches(tokens).forEach(e => {
-                const groupId = e.sectionIndex !== undefined ? "section:" + e.sectionIndex : "hsection:" + e.section;
-                if (!groups[groupId]) {
-                    groups[groupId] = [];
-                    order.push(groupId);
-                }
-                groups[groupId].push(e);
-            });
-            order.forEach(groupId => {
-                const header = allEntries.find(e => e.id === groupId);
-                if (header)
-                    items.push({ entry: header, w: 4, h: 1, header: true });
-                packRows(groups[groupId], 4).forEach(p => items.push(p));
-            });
-        } else {
-            let i = 0;
-            while (i < allEntries.length) {
-                const e = allEntries[i];
-                if (e.searchOnly || !isVisibleEntry(e) || (group !== "" && e.group !== group)) {
+        let i = 0;
+        while (i < allEntries.length) {
+            const e = allEntries[i];
+            if (!catalog.isVisibleEntry(e) || (group !== "" && e.group !== group)) {
+                i++;
+                continue;
+            }
+            if (e.kind === "header") {
+                const cards = [];
+                i++;
+                while (i < allEntries.length && allEntries[i].kind === "card") {
+                    if (catalog.isVisibleEntry(allEntries[i]))
+                        cards.push(allEntries[i]);
                     i++;
+                }
+                if (cards.length === 0)
                     continue;
-                }
-                if (e.kind === "header") {
-                    const cards = [];
-                    i++;
-                    while (i < allEntries.length && allEntries[i].kind === "card") {
-                        if (isVisibleEntry(allEntries[i]))
-                            cards.push(allEntries[i]);
-                        i++;
-                    }
-                    if (cards.length === 0)
-                        continue;
-                    items.push({ entry: e, w: 4, h: 1, header: true });
-                    packRows(cards, 4).forEach(p => items.push(p));
-                } else {
-                    const s = spanOf(e);
-                    items.push({ entry: e, w: s[0], h: s[1] });
-                    i++;
-                }
+                items.push({ entry: e, w: 4, h: 1, header: true });
+                packRows(cards, 4).forEach(p => items.push(p));
+            } else {
+                const s = spanOf(e);
+                items.push({ entry: e, w: s[0], h: s[1] });
+                i++;
             }
         }
 
@@ -447,14 +331,14 @@ Item {
         return { map: map, total: Math.max(0, y - gap), count: items.filter(i => !i.header).length };
     }
 
-    readonly property var tokens: normalized(query).split(/\s+/).filter(t => t.length > 0)
-    readonly property var layoutResult: computeLayout(tokens)
+    readonly property bool searching: query.trim() !== ""
+    property string searchGroup: ""
+    readonly property var layoutResult: computeLayout()
     readonly property var layoutMap: layoutResult.map
 
-    onTokensChanged: {
-        flick.contentY = 0;
-        if (tokens.length > 0)
-            closeClassic();
+    onSearchingChanged: {
+        root.searchGroup = "";
+        root.classicTarget = null;
     }
     onGroupChanged: {
         flick.contentY = 0;
@@ -500,6 +384,39 @@ Item {
         const place = layoutMap["section:" + index];
         if (place)
             flick.contentY = Math.max(0, Math.min(place.y, Math.max(0, flick.contentHeight - flick.height)));
+    }
+
+    property string flashedEntry: ""
+
+    function openEntry(entry) {
+        root.pager.closeSearch();
+        if (entry.type === "page") {
+            root.openClassic({ page: entry.pageId, section: entry.pageSection, subsection: entry.subsection, label: entry.label });
+            return;
+        }
+        GlobalStates.dashboardGroup = entry.hero ? "" : entry.group;
+        Qt.callLater(() => {
+            const place = root.layoutMap[entry.id] ?? root.layoutMap["section:" + entry.sectionIndex];
+            if (!place)
+                return;
+            flick.contentY = Math.max(0, Math.min(place.y - 60, flick.contentHeight - flick.height));
+            root.flashedEntry = "";
+            root.flashedEntry = entry.id;
+        });
+    }
+
+    Timer {
+        interval: 1800
+        running: root.flashedEntry !== ""
+        onTriggered: root.flashedEntry = ""
+    }
+
+    function moveSelection(step) {
+        results.item?.moveSelection(step);
+    }
+
+    function activateSelection() {
+        results.item?.activate();
     }
 
     function scrollBy(delta) {
@@ -551,9 +468,13 @@ Item {
         anchors.bottom: parent.bottom
         width: 70
         groups: root.railGroups
-        current: root.group
+        current: root.searching ? root.searchGroup : root.group
         dimmed: root.railDimmed
         onPicked: id => {
+            if (root.searching) {
+                root.searchGroup = id;
+                return;
+            }
             GlobalStates.dashboardGroup = id;
             root.closeClassic();
         }
@@ -655,7 +576,7 @@ Item {
         anchors.top: chipsRow.bottom
         anchors.topMargin: root.groupSections.length > 0 ? 8 : 0
         anchors.bottom: parent.bottom
-        visible: !root.classicOpen
+        visible: !root.classicOpen && !root.searching
         clip: true
         contentWidth: width
         contentHeight: root.layoutResult.total
@@ -724,6 +645,22 @@ Item {
                     }
 
                     active: place !== null && (modelData.kind === "header" || inView)
+
+                    Rectangle {
+                        anchors.fill: parent
+                        z: 1
+                        radius: DashboardLook.styled ? DashboardLook.cardRadius : Appearance.rounding.large
+                        color: "transparent"
+                        border.width: 3
+                        border.color: DashboardLook.selected(Appearance.colors.colPrimary)
+                        opacity: root.flashedEntry === slot.modelData.id ? 1 : 0
+                        visible: opacity > 0
+
+                        Behavior on opacity {
+                            NumberAnimation { duration: 300 }
+                        }
+                    }
+
                     sourceComponent: modelData.kind === "header" ? headerComponent
                         : modelData.type === "style" ? styleComponent
                         : modelData.type === "visualstyle" ? visualStyleComponent
@@ -1181,6 +1118,25 @@ Item {
                     }
                 }
             }
+        }
+    }
+
+    Loader {
+        id: results
+        anchors.left: rail.right
+        anchors.leftMargin: 16
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        active: root.searching
+        sourceComponent: SettingsSearchResults {
+            catalog: root.settingsCatalog
+            query: root.query
+            group: root.searchGroup
+            showGroups: false
+            rowColor: Appearance.colors.colLayer1
+            rowColorHover: Appearance.colors.colLayer1Hover
+            onOpened: entry => root.openEntry(entry)
         }
     }
 

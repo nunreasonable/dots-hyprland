@@ -59,6 +59,61 @@ QtObject {
         }
     }
 
+    readonly property var usedWidgets: {
+        const layouts = Config.options.bar.layouts;
+        return Array.from(layouts.leftLayout).concat(Array.from(layouts.middleLayout), Array.from(layouts.rightLayout));
+    }
+
+    readonly property var heroEntries: root.heroes.map(hero => Object.assign({ kind: "card", hero: true, group: hero.section }, hero))
+
+    readonly property var searchEntries: {
+        const list = root.heroEntries.filter(hero => hero.type !== "toggle");
+        root.sections.forEach((section, si) => section.cards.forEach((card, ci) => list.push(root.entryOf(section, si, card, ci))));
+        return list;
+    }
+
+    function entryOf(section, si, card, ci) {
+        return Object.assign({
+            kind: "card", ordered: section.ordered ?? false, requires: section.requires ?? "", group: section.page ?? "", sectionIndex: si, kw: ""
+        }, card, {
+            id: "card:" + si + ":" + ci + ":" + (card.key ?? card.pageId ?? ""),
+            when: card.when ?? section.when,
+            needs: card.when ? card.needs : section.needs,
+            os: card.os ?? section.os,
+            section: section.title,
+            pageSection: card.type === "page" ? (card.section ?? "") : ""
+        });
+    }
+
+    function osAllowed(os) {
+        return !os || (os === "windows") === Platform.isWindows;
+    }
+
+    function isVisibleEntry(e) {
+        if (!root.osAllowed(e.os))
+            return false;
+        if (typeof e.when === "function" && !e.when())
+            return false;
+        return !e.requires || root.usedWidgets.includes(e.requires);
+    }
+
+    function entryFor(key) {
+        return root.searchEntries.find(e => (e.key === key || e.id === key) && root.osAllowed(e.os)) ?? null;
+    }
+
+    function blockerOf(e) {
+        if (root.isVisibleEntry(e))
+            return null;
+        if (e.requires && !root.usedWidgets.includes(e.requires)) {
+            const editor = root.entryFor("bar:Layout editor");
+            return editor ? { entry: editor, widget: e.section } : null;
+        }
+        const needed = root.osAllowed(e.os) && e.needs ? root.entryFor(e.needs[0]) : null;
+        if (!needed)
+            return null;
+        return root.isVisibleEntry(needed) ? { entry: needed, value: e.needs[1] } : root.blockerOf(needed);
+    }
+
     readonly property var heroes: [
         { id: "hero:visualstyle", type: "visualstyle", title: Translation.tr("Visual style"), section: Translation.tr("Interface"), kw: "visual style look theme illogical-impulse ii end4-pc nabyscape sekaipop" },
         { id: "hero:style", type: "style", title: Translation.tr("Settings panel style"), section: Translation.tr("Interface"), kw: "settings panel style default minimal dashboard window overlay" },
@@ -70,7 +125,7 @@ QtObject {
         { id: "hero:barpos", type: "barpos", title: Translation.tr("Bar position"), section: Translation.tr("Bar"), kw: "bar position top bottom left right vertical" },
         { id: "hero:centered", type: "toggle", key: "background.centeredWallpaper", title: Translation.tr("Centered wallpaper"), icon: "filter_center_focus", section: Translation.tr("Desktop") },
         { id: "hero:uibg", type: "select", w: 2, key: "appearance.uiBackground", title: Translation.tr("UI background"), icon: "format_color_fill", section: Translation.tr("Interface"), kw: "ui background oled black amoled themed dark surface layer panels sidebars", options: [{ displayName: Translation.tr("Themed"), icon: "palette", value: "themed" }, { displayName: Translation.tr("OLED"), icon: "contrast", value: "oled" }] },
-        { id: "hero:palette", type: "palette", key: "custom:colorSchemeType", when: () => (Config.options.appearance.palette.namedScheme ?? "") === "", title: Translation.tr("Palette style"), icon: "auto_awesome", section: Translation.tr("Interface"), kw: "palette style scheme auto content expressive fidelity fruit salad monochrome neutral rainbow tonal spot material you dynamic" }
+        { id: "hero:palette", type: "palette", key: "custom:colorSchemeType", needs: ["hero:schemes"], when: () => (Config.options.appearance.palette.namedScheme ?? "") === "", title: Translation.tr("Palette style"), icon: "auto_awesome", section: Translation.tr("Interface"), kw: "palette style scheme auto content expressive fidelity fruit salad monochrome neutral rainbow tonal spot material you dynamic" }
     ]
 
     readonly property var custom: ({
@@ -899,10 +954,10 @@ QtObject {
                 { displayName: Translation.tr("Schedule"), icon: "schedule", value: "schedule" }
               ] },
             { type: "text", key: "appearance.autoTheme.scheduleLightTime", title: Translation.tr("Light at"), icon: "light_mode",
-              placeholder: "07:00", when: () => Config.options.appearance.autoTheme.mode === "schedule",
+              placeholder: "07:00", needs: ["appearance.autoTheme.mode", "schedule"], when: () => Config.options.appearance.autoTheme.mode === "schedule",
               kw: "format HH:mm 24-hour time" },
             { type: "text", key: "appearance.autoTheme.scheduleDarkTime", title: Translation.tr("Dark at"), icon: "dark_mode",
-              placeholder: "19:00", when: () => Config.options.appearance.autoTheme.mode === "schedule",
+              placeholder: "19:00", needs: ["appearance.autoTheme.mode", "schedule"], when: () => Config.options.appearance.autoTheme.mode === "schedule",
               kw: "format HH:mm 24-hour time" }
           ]
         },
@@ -910,7 +965,7 @@ QtObject {
           page: Translation.tr("Interface"), title: Translation.tr("Style"), icon: "style",
           cards: [
             { type: "combo", key: "appearance.sekaipop.theme", title: Translation.tr("SekaiPop theme"), icon: "colors",
-              when: () => Config.options.appearance.visualStyle === "sekaipop",
+              needs: ["hero:visualstyle"], when: () => Config.options.appearance.visualStyle === "sekaipop",
               options: [
                 { displayName: Translation.tr("Mint"), icon: "circle", value: "mint" },
                 { displayName: Translation.tr("Indigo"), icon: "circle", value: "indigo" },
@@ -940,8 +995,8 @@ QtObject {
           page: Translation.tr("Interface"), title: Translation.tr("Transparency"), icon: "opacity", cards: [
             { type: "toggle", key: "appearance.transparency.enable", title: Translation.tr("Enable"), icon: "check" },
             { type: "toggle", key: "appearance.transparency.automatic", title: Translation.tr("Auto transparency"), icon: "auto_awesome" },
-            { type: "slider", key: "appearance.transparency.backgroundTransparency", title: Translation.tr("Background"), icon: "opacity", from: 0, to: 1, stops: [0.11], percent: true, when: () => !Config.options.appearance.transparency.automatic },
-            { type: "slider", key: "appearance.transparency.contentTransparency", title: Translation.tr("Panel content"), icon: "opacity", from: 0, to: 1, stops: [0.57], percent: true, when: () => !Config.options.appearance.transparency.automatic }
+            { type: "slider", key: "appearance.transparency.backgroundTransparency", title: Translation.tr("Background"), icon: "opacity", from: 0, to: 1, stops: [0.11], percent: true, needs: ["appearance.transparency.automatic", false], when: () => !Config.options.appearance.transparency.automatic },
+            { type: "slider", key: "appearance.transparency.contentTransparency", title: Translation.tr("Panel content"), icon: "opacity", from: 0, to: 1, stops: [0.57], percent: true, needs: ["appearance.transparency.automatic", false], when: () => !Config.options.appearance.transparency.automatic }
           ]
         },
         {
@@ -951,7 +1006,7 @@ QtObject {
                 { displayName: Translation.tr("Minimal"), icon: "settings_heart", value: "minimal" },
                 { displayName: Translation.tr("Dashboard"), icon: "dashboard", value: "dashboard" }
               ] },
-            { type: "select", key: "settings.animationSpeed", title: Translation.tr("Dashboard animation speed"), icon: "speed", when: () => Config.options.settings.style === "dashboard", options: [
+            { type: "select", key: "settings.animationSpeed", title: Translation.tr("Dashboard animation speed"), icon: "speed", needs: ["settings.style", "dashboard"], when: () => Config.options.settings.style === "dashboard", options: [
                 { displayName: "1x", icon: "slow_motion_video", value: 1 },
                 { displayName: "1.5x", icon: "play_arrow", value: 1.5 },
                 { displayName: "2x", icon: "fast_forward", value: 2 },
@@ -985,27 +1040,27 @@ QtObject {
             { type: "toggle", key: "sidebar.banner", title: Translation.tr("Banner"), icon: "image" },
             { type: "toggle", key: "sidebar.bottomGroup", title: Translation.tr("Bottom group"), icon: "bottom_navigation" },
             { type: "toggle", key: "sidebar.mediaPlayer", title: Translation.tr("Media player"), icon: "play_circle" },
-            { type: "toggle", key: "sidebar.media.showLyrics", title: Translation.tr("Show lyrics"), icon: "lyrics", when: () => Config.options.sidebar.mediaPlayer },
-            { type: "toggle", key: "sidebar.media.artColors", title: Translation.tr("Album colors"), icon: "palette", when: () => Config.options.sidebar.mediaPlayer },
-            { type: "toggle", key: "sidebar.media.blurredBackground", title: Translation.tr("Blurred art background"), icon: "blur_on", when: () => Config.options.sidebar.mediaPlayer },
-            { type: "toggle", key: "sidebar.media.shapeArt", title: Translation.tr("Shaped art"), icon: "shapes", when: () => Config.options.sidebar.mediaPlayer },
-            { type: "combo", key: "custom:mediaArtShape", title: Translation.tr("Art shape"), icon: "category", when: () => Config.options.sidebar.mediaPlayer && Config.options.sidebar.media.shapeArt },
+            { type: "toggle", key: "sidebar.media.showLyrics", title: Translation.tr("Show lyrics"), icon: "lyrics", needs: ["sidebar.mediaPlayer", true], when: () => Config.options.sidebar.mediaPlayer },
+            { type: "toggle", key: "sidebar.media.artColors", title: Translation.tr("Album colors"), icon: "palette", needs: ["sidebar.mediaPlayer", true], when: () => Config.options.sidebar.mediaPlayer },
+            { type: "toggle", key: "sidebar.media.blurredBackground", title: Translation.tr("Blurred art background"), icon: "blur_on", needs: ["sidebar.mediaPlayer", true], when: () => Config.options.sidebar.mediaPlayer },
+            { type: "toggle", key: "sidebar.media.shapeArt", title: Translation.tr("Shaped art"), icon: "shapes", needs: ["sidebar.mediaPlayer", true], when: () => Config.options.sidebar.mediaPlayer },
+            { type: "combo", key: "custom:mediaArtShape", title: Translation.tr("Art shape"), icon: "category", needs: ["sidebar.media.shapeArt", true], when: () => Config.options.sidebar.mediaPlayer && Config.options.sidebar.media.shapeArt },
             { type: "select", key: "sidebar.quickToggles.style", title: Translation.tr("Quick toggles style"), icon: "toggle_on", options: [
                 { displayName: Translation.tr("Classic"), icon: "password_2", value: "classic" },
                 { displayName: Translation.tr("Android"), icon: "action_key", value: "android" }
               ] },
-            { type: "spin", key: "sidebar.quickToggles.android.columns", title: Translation.tr("Toggle columns"), icon: "view_column", from: 1, to: 8, step: 1, when: () => Config.options.sidebar.quickToggles.style === "android" },
+            { type: "spin", key: "sidebar.quickToggles.android.columns", title: Translation.tr("Toggle columns"), icon: "view_column", from: 1, to: 8, step: 1, needs: ["sidebar.quickToggles.style", "android"], when: () => Config.options.sidebar.quickToggles.style === "android" },
             { type: "toggle", key: "sidebar.quickSliders.enable", title: Translation.tr("Quick sliders"), icon: "tune" },
-            { type: "toggle", key: "sidebar.quickSliders.showBrightness", title: Translation.tr("Brightness slider"), icon: "brightness_6", when: () => Config.options.sidebar.quickSliders.enable },
-            { type: "toggle", key: "sidebar.quickSliders.showVolume", title: Translation.tr("Volume slider"), icon: "volume_up", when: () => Config.options.sidebar.quickSliders.enable },
-            { type: "toggle", key: "sidebar.quickSliders.showMic", title: Translation.tr("Mic slider"), icon: "mic", when: () => Config.options.sidebar.quickSliders.enable }
+            { type: "toggle", key: "sidebar.quickSliders.showBrightness", title: Translation.tr("Brightness slider"), icon: "brightness_6", needs: ["sidebar.quickSliders.enable", true], when: () => Config.options.sidebar.quickSliders.enable },
+            { type: "toggle", key: "sidebar.quickSliders.showVolume", title: Translation.tr("Volume slider"), icon: "volume_up", needs: ["sidebar.quickSliders.enable", true], when: () => Config.options.sidebar.quickSliders.enable },
+            { type: "toggle", key: "sidebar.quickSliders.showMic", title: Translation.tr("Mic slider"), icon: "mic", needs: ["sidebar.quickSliders.enable", true], when: () => Config.options.sidebar.quickSliders.enable }
           ]
         },
         {
           page: Translation.tr("Interface"), title: Translation.tr("Hot Corners"), icon: "call_to_action", cards: [
             { type: "toggle", key: "sidebar.cornerOpen.enable", title: Translation.tr("Enable"), icon: "call_to_action" },
             { type: "toggle", key: "sidebar.cornerOpen.clickless", title: Translation.tr("Hover to trigger"), icon: "ads_click" },
-            { type: "toggle", key: "sidebar.cornerOpen.clicklessCornerEnd", title: Translation.tr("Absolute corner"), icon: "crop_free", when: () => !Config.options.sidebar.cornerOpen.clickless },
+            { type: "toggle", key: "sidebar.cornerOpen.clicklessCornerEnd", title: Translation.tr("Absolute corner"), icon: "crop_free", needs: ["sidebar.cornerOpen.clickless", false], when: () => !Config.options.sidebar.cornerOpen.clickless },
             { type: "spin", key: "sidebar.cornerOpen.clicklessCornerVerticalOffset", title: Translation.tr("Vertical offset"), icon: "vertical_align_center", from: 0, to: 20, step: 1 },
             { type: "toggle", key: "sidebar.cornerOpen.bottom", title: Translation.tr("Place at bottom"), icon: "position_bottom_left" },
             { type: "toggle", key: "sidebar.cornerOpen.valueScroll", title: Translation.tr("Value scroll"), icon: "unfold_more" },
@@ -1025,13 +1080,13 @@ QtObject {
                 { displayName: Translation.tr("Niri-like"), icon: "view_agenda", value: "niri" }
               ] },
             { type: "spin", key: "overview.scale", title: Translation.tr("Scale (%)"), icon: "zoom_in", from: 1, to: 100, step: 1, factor: 100 },
-            { type: "spin", key: "overview.rows", title: Translation.tr("Rows"), icon: "table_rows", from: 1, to: 20, step: 1, when: () => Config.options.overview.style !== "niri" },
-            { type: "spin", key: "overview.columns", title: Translation.tr("Columns"), icon: "view_column", from: 1, to: 20, step: 1, when: () => Config.options.overview.style !== "niri" },
-            { type: "select", key: "overview.orderRightLeft", title: Translation.tr("Horizontal order"), icon: "swap_horiz", when: () => Config.options.overview.style !== "niri", options: [
+            { type: "spin", key: "overview.rows", title: Translation.tr("Rows"), icon: "table_rows", from: 1, to: 20, step: 1, needs: ["overview.style"], when: () => Config.options.overview.style !== "niri" },
+            { type: "spin", key: "overview.columns", title: Translation.tr("Columns"), icon: "view_column", from: 1, to: 20, step: 1, needs: ["overview.style"], when: () => Config.options.overview.style !== "niri" },
+            { type: "select", key: "overview.orderRightLeft", title: Translation.tr("Horizontal order"), icon: "swap_horiz", needs: ["overview.style"], when: () => Config.options.overview.style !== "niri", options: [
                 { displayName: Translation.tr("Left to right"), icon: "arrow_forward", value: 0 },
                 { displayName: Translation.tr("Right to left"), icon: "arrow_back", value: 1 }
               ] },
-            { type: "select", key: "overview.orderBottomUp", title: Translation.tr("Vertical order"), icon: "swap_vert", when: () => Config.options.overview.style !== "niri", options: [
+            { type: "select", key: "overview.orderBottomUp", title: Translation.tr("Vertical order"), icon: "swap_vert", needs: ["overview.style"], when: () => Config.options.overview.style !== "niri", options: [
                 { displayName: Translation.tr("Top-down"), icon: "arrow_downward", value: 0 },
                 { displayName: Translation.tr("Bottom-up"), icon: "arrow_upward", value: 1 }
               ] }
@@ -1068,16 +1123,16 @@ QtObject {
             { type: "spin", key: "dock.radius", title: Translation.tr("Corner radius"), icon: "rounded_corner", from: 0, to: 40, step: 1 },
             { type: "spin", key: "dock.height", title: Translation.tr("Height (px)"), icon: "height", from: 20, to: 200, step: 1 },
             { type: "spin", key: "dock.hoverRegionHeight", title: Translation.tr("Hover region height (px)"), icon: "swipe_up", from: 1, to: 50, step: 1, kw: "dock hover reveal strip edge height" },
-            { type: "toggle", key: "dock.followFrameColor", title: Translation.tr("Follow frame color"), icon: "filter_frames", when: () => Config.options.dock.style === "hug" },
-            { type: "toggle", key: "dock.showBorder", title: Translation.tr("Border"), icon: "border_style", when: () => Config.options.dock.style !== "hug" },
-            { type: "spin", key: "dock.borderWidth", title: Translation.tr("Border width"), icon: "line_weight", from: 1, to: 10, step: 1, when: () => Config.options.dock.showBorder && Config.options.dock.style !== "hug" },
-            { type: "swatch", w: 2, key: "dock.borderColor", title: Translation.tr("Border color"), icon: "format_paint", when: () => Config.options.dock.showBorder && Config.options.dock.style !== "hug", colors: ["layer0Border", "primary", "secondary", "tertiary", "primaryContainer", "secondaryContainer", "tertiaryContainer", "layer1"] },
+            { type: "toggle", key: "dock.followFrameColor", title: Translation.tr("Follow frame color"), icon: "filter_frames", needs: ["dock.style", "hug"], when: () => Config.options.dock.style === "hug" },
+            { type: "toggle", key: "dock.showBorder", title: Translation.tr("Border"), icon: "border_style", needs: ["dock.style"], when: () => Config.options.dock.style !== "hug" },
+            { type: "spin", key: "dock.borderWidth", title: Translation.tr("Border width"), icon: "line_weight", from: 1, to: 10, step: 1, needs: ["dock.showBorder", true], when: () => Config.options.dock.showBorder && Config.options.dock.style !== "hug" },
+            { type: "swatch", w: 2, key: "dock.borderColor", title: Translation.tr("Border color"), icon: "format_paint", needs: ["dock.showBorder", true], when: () => Config.options.dock.showBorder && Config.options.dock.style !== "hug", colors: ["layer0Border", "primary", "secondary", "tertiary", "primaryContainer", "secondaryContainer", "tertiaryContainer", "layer1"] },
             { type: "swatch", w: 2, key: "dock.backgroundColor", title: Translation.tr("Background color"), icon: "palette", colors: ["layer0", "layer1", "primaryContainer", "secondaryContainer", "tertiaryContainer", "primary", "secondary", "tertiary"] },
             { type: "text", w: 2, key: "dock.ignoredAppRegexes", list: true, title: Translation.tr("Hidden apps"), icon: "visibility_off", placeholder: "explorer.exe, ^Shell_", kw: "dock hide apps regex explorer shell ignored" }
           ]
         },
         {
-          page: Translation.tr("Interface"), title: Translation.tr("NabyScape island"), icon: "toolbar", when: () => Config.options.appearance.visualStyle === "nabyscape" || Config.options.nabyIsland.enable, cards: [
+          page: Translation.tr("Interface"), title: Translation.tr("NabyScape island"), icon: "toolbar", needs: ["hero:visualstyle"], when: () => Config.options.appearance.visualStyle === "nabyscape" || Config.options.nabyIsland.enable, cards: [
             { type: "toggle", key: "nabyIsland.enable", title: Translation.tr("Enable"), icon: "check" },
             { type: "toggle", key: "nabyIsland.followCursor", title: Translation.tr("Follow the cursor's monitor"), icon: "arrow_selector_tool" },
             { type: "toggle", key: "nabyIsland.showOsd", title: Translation.tr("Volume and brightness"), icon: "volume_up" },
@@ -1097,7 +1152,7 @@ QtObject {
             { type: "toggle", key: "lock.showLockedText", title: Translation.tr('Show "Locked" text'), icon: "info" },
             { type: "toggle", key: "lock.materialShapeChars", title: Translation.tr("Use varying shapes for password characters"), icon: "shapes" },
             { type: "toggle", key: "lock.blur.enable", title: Translation.tr("Enable blur"), icon: "blur_on" },
-            { type: "spin", key: "lock.blur.extraZoom", title: Translation.tr("Extra wallpaper zoom (%)"), icon: "loupe", from: 1, to: 150, step: 2, factor: 100, when: () => Config.options.lock.blur.enable }
+            { type: "spin", key: "lock.blur.extraZoom", title: Translation.tr("Extra wallpaper zoom (%)"), icon: "loupe", from: 1, to: 150, step: 2, factor: 100, needs: ["lock.blur.enable", true], when: () => Config.options.lock.blur.enable }
           ]
         },
         {
@@ -1153,21 +1208,21 @@ QtObject {
             { type: "spin", key: "cheatsheet.fontSize.comment", title: Translation.tr("Description font size"), icon: "text_fields", from: 8, to: 30, step: 1 },
             { type: "toggle", key: "cheatsheet.hideElements", title: Translation.tr("Remove the Elements tab from the cheatsheet"), icon: "experiment" },
             { type: "toggle", key: "cheatsheet.aiUsage.enable", title: Translation.tr("AI usage tab"), icon: "data_usage" },
-            { type: "spin", key: "cheatsheet.aiUsage.refreshSeconds", title: Translation.tr("AI usage refresh (seconds)"), icon: "update", from: 30, to: 900, step: 30, when: () => Config.options.cheatsheet.aiUsage.enable }
+            { type: "spin", key: "cheatsheet.aiUsage.refreshSeconds", title: Translation.tr("AI usage refresh (seconds)"), icon: "update", from: 30, to: 900, step: 30, needs: ["cheatsheet.aiUsage.enable", true], when: () => Config.options.cheatsheet.aiUsage.enable }
           ]
         },
         {
           page: Translation.tr("Interface"), title: Translation.tr("Interactions"), icon: "swipe", cards: [
             { type: "toggle", key: "interactions.scrolling.fasterTouchpadScroll", title: Translation.tr("Faster touchpad/mouse scrolling"), icon: "swipe" },
-            { type: "spin", key: "interactions.scrolling.mouseScrollDeltaThreshold", title: Translation.tr("Mouse wheel detection threshold"), icon: "mouse", from: 1, to: 1000, step: 10, when: () => Config.options.interactions.scrolling.fasterTouchpadScroll },
-            { type: "spin", key: "interactions.scrolling.mouseScrollFactor", title: Translation.tr("Mouse scroll factor"), icon: "mouse", from: 10, to: 2000, step: 10, when: () => Config.options.interactions.scrolling.fasterTouchpadScroll },
-            { type: "spin", key: "interactions.scrolling.touchpadSensitivity", title: Translation.tr("Touchpad sensitivity"), icon: "swipe", from: 50, to: 2000, step: 10, factor: 100, when: () => Config.options.interactions.scrolling.fasterTouchpadScroll },
-            { type: "spin", key: "interactions.scrolling.flingFriction", title: Translation.tr("Fling friction"), icon: "speed", from: 1, to: 500, step: 1, factor: 10000, when: () => Config.options.interactions.scrolling.fasterTouchpadScroll },
-            { type: "spin", key: "interactions.scrolling.flingStopThreshold", title: Translation.tr("Fling stop threshold"), icon: "stop_circle", from: 1, to: 200, step: 1, factor: 1000, when: () => Config.options.interactions.scrolling.fasterTouchpadScroll },
-            { type: "spin", key: "interactions.scrolling.bounceDamping", title: Translation.tr("Bounce damping"), icon: "vertical_align_center", from: 0, to: 100, step: 5, factor: 100, when: () => Config.options.interactions.scrolling.fasterTouchpadScroll },
-            { type: "spin", key: "interactions.scrolling.wheelScrollAmount", title: Translation.tr("Wheel scroll amount"), icon: "mouse", from: 10, to: 2000, step: 10, when: () => Config.options.interactions.scrolling.fasterTouchpadScroll },
-            { type: "spin", key: "interactions.scrolling.wheelDurationMin", title: Translation.tr("Minimum duration (ms)"), icon: "timer", from: 50, to: 1000, step: 10, when: () => Config.options.interactions.scrolling.fasterTouchpadScroll },
-            { type: "spin", key: "interactions.scrolling.wheelDurationMax", title: Translation.tr("Maximum duration (ms)"), icon: "timer", from: 50, to: 2000, step: 10, when: () => Config.options.interactions.scrolling.fasterTouchpadScroll },
+            { type: "spin", key: "interactions.scrolling.mouseScrollDeltaThreshold", title: Translation.tr("Mouse wheel detection threshold"), icon: "mouse", from: 1, to: 1000, step: 10, needs: ["interactions.scrolling.fasterTouchpadScroll", true], when: () => Config.options.interactions.scrolling.fasterTouchpadScroll },
+            { type: "spin", key: "interactions.scrolling.mouseScrollFactor", title: Translation.tr("Mouse scroll factor"), icon: "mouse", from: 10, to: 2000, step: 10, needs: ["interactions.scrolling.fasterTouchpadScroll", true], when: () => Config.options.interactions.scrolling.fasterTouchpadScroll },
+            { type: "spin", key: "interactions.scrolling.touchpadSensitivity", title: Translation.tr("Touchpad sensitivity"), icon: "swipe", from: 50, to: 2000, step: 10, factor: 100, needs: ["interactions.scrolling.fasterTouchpadScroll", true], when: () => Config.options.interactions.scrolling.fasterTouchpadScroll },
+            { type: "spin", key: "interactions.scrolling.flingFriction", title: Translation.tr("Fling friction"), icon: "speed", from: 1, to: 500, step: 1, factor: 10000, needs: ["interactions.scrolling.fasterTouchpadScroll", true], when: () => Config.options.interactions.scrolling.fasterTouchpadScroll },
+            { type: "spin", key: "interactions.scrolling.flingStopThreshold", title: Translation.tr("Fling stop threshold"), icon: "stop_circle", from: 1, to: 200, step: 1, factor: 1000, needs: ["interactions.scrolling.fasterTouchpadScroll", true], when: () => Config.options.interactions.scrolling.fasterTouchpadScroll },
+            { type: "spin", key: "interactions.scrolling.bounceDamping", title: Translation.tr("Bounce damping"), icon: "vertical_align_center", from: 0, to: 100, step: 5, factor: 100, needs: ["interactions.scrolling.fasterTouchpadScroll", true], when: () => Config.options.interactions.scrolling.fasterTouchpadScroll },
+            { type: "spin", key: "interactions.scrolling.wheelScrollAmount", title: Translation.tr("Wheel scroll amount"), icon: "mouse", from: 10, to: 2000, step: 10, needs: ["interactions.scrolling.fasterTouchpadScroll", true], when: () => Config.options.interactions.scrolling.fasterTouchpadScroll },
+            { type: "spin", key: "interactions.scrolling.wheelDurationMin", title: Translation.tr("Minimum duration (ms)"), icon: "timer", from: 50, to: 1000, step: 10, needs: ["interactions.scrolling.fasterTouchpadScroll", true], when: () => Config.options.interactions.scrolling.fasterTouchpadScroll },
+            { type: "spin", key: "interactions.scrolling.wheelDurationMax", title: Translation.tr("Maximum duration (ms)"), icon: "timer", from: 50, to: 2000, step: 10, needs: ["interactions.scrolling.fasterTouchpadScroll", true], when: () => Config.options.interactions.scrolling.fasterTouchpadScroll },
             { type: "toggle", key: "interactions.deadPixelWorkaround.enable", title: Translation.tr("Dead pixel workaround"), icon: "border_right" }
           ]
         },
@@ -1648,10 +1703,10 @@ QtObject {
 
                 { type: "toggle", os: "linux", key: "background.centeredWallpaperOnlyWhenLocked",
                   title: Translation.tr("Only when locked"), icon: "lock",
-                  when: () => Config.options.background.centeredWallpaper },
+                  needs: ["background.centeredWallpaper", true], when: () => Config.options.background.centeredWallpaper },
 
                 { type: "shape", key: "background.centeredWallpaperShape",
-                  when: () => Config.options.background.centeredWallpaper,
+                  needs: ["background.centeredWallpaper", true], when: () => Config.options.background.centeredWallpaper,
                   title: Translation.tr("Shape"), icon: "shapes",
                   options: ["Circle", "Square", "Slanted", "Arch", "Arrow", "SemiCircle", "Oval", "Pill",
                       "Triangle", "Diamond", "ClamShell", "Pentagon", "Gem", "Sunny", "VerySunny",
@@ -1660,12 +1715,12 @@ QtObject {
                       "Puffy", "PuffyDiamond", "PixelCircle", "Bun", "Heart"] },
 
                 { type: "swatch", w: 2, key: "background.centeredWallpaperColor",
-                  when: () => Config.options.background.centeredWallpaper,
+                  needs: ["background.centeredWallpaper", true], when: () => Config.options.background.centeredWallpaper,
                   title: Translation.tr("Background Color"), icon: "palette",
                   colors: ["primary", "secondary", "tertiary", "primaryContainer", "secondaryContainer", "tertiaryContainer", "layer1", "layer0"] },
 
                 { type: "slider", key: "background.centeredWallpaperSize",
-                  when: () => Config.options.background.centeredWallpaper,
+                  needs: ["background.centeredWallpaper", true], when: () => Config.options.background.centeredWallpaper,
                   title: Translation.tr("Size"), icon: "aspect_ratio", percent: false,
                   from: 400, to: 800, stops: [400] },
             ]
@@ -1677,27 +1732,27 @@ QtObject {
                   title: Translation.tr("Enable"), icon: "grid_view" },
 
                 { type: "collagelayouts", key: "desktop:Collage layouts",
-                  when: () => Config.options.background.collage.enable,
+                  needs: ["custom:collageEnable", true], when: () => Config.options.background.collage.enable,
                   title: Translation.tr("Layouts"), icon: "dashboard_customize",
                   kw: "collage multiple wallpapers layout preset grid mosaic" },
 
                 { type: "spin", key: "background.collage.gap",
-                  when: () => Config.options.background.collage.enable,
+                  needs: ["custom:collageEnable", true], when: () => Config.options.background.collage.enable,
                   title: Translation.tr("Gap"), icon: "space_bar",
                   from: 0, to: 80, step: 1 },
 
                 { type: "spin", key: "background.collage.margin",
-                  when: () => Config.options.background.collage.enable,
+                  needs: ["custom:collageEnable", true], when: () => Config.options.background.collage.enable,
                   title: Translation.tr("Margin"), icon: "crop_free",
                   from: 0, to: 120, step: 1 },
 
                 { type: "spin", key: "background.collage.radius",
-                  when: () => Config.options.background.collage.enable,
+                  needs: ["custom:collageEnable", true], when: () => Config.options.background.collage.enable,
                   title: Translation.tr("Corner radius"), icon: "rounded_corner",
                   from: 0, to: 60, step: 1 },
 
                 { type: "action", key: "custom:collageReset",
-                  when: () => Config.options.background.collage.enable,
+                  needs: ["custom:collageEnable", true], when: () => Config.options.background.collage.enable,
                   title: Translation.tr("Reset"), icon: "restart_alt" },
             ]
         },
@@ -1791,7 +1846,7 @@ QtObject {
         },
         {
             page: Translation.tr("Desktop"), title: Translation.tr("Pixel clock"), icon: "grid_view",
-            when: () => Config.options.background.widgets.clock.style === "pixel",
+            needs: ["background.widgets.clock.style", "pixel"], when: () => Config.options.background.widgets.clock.style === "pixel",
             cards: [
                 { type: "select", key: "background.widgets.clock.pixel.orientation",
                   title: Translation.tr("Pixel clock orientation"), icon: "screen_rotation",
@@ -1803,7 +1858,7 @@ QtObject {
         },
         {
             page: Translation.tr("Desktop"), title: Translation.tr("Digital clock"), icon: "timer_10",
-            when: () => (!Config.options.background.widgets.clock.showOnlyWhenLocked && Config.options.background.widgets.clock.style === "digital") || Config.options.background.widgets.clock.styleLocked === "digital",
+            needs: ["background.widgets.clock.style"], when: () => (!Config.options.background.widgets.clock.showOnlyWhenLocked && Config.options.background.widgets.clock.style === "digital") || Config.options.background.widgets.clock.styleLocked === "digital",
             cards: [
                 { type: "toggle", key: "background.widgets.clock.digital.vertical",
                   title: Translation.tr("Vertical"), icon: "vertical_distribute" },
@@ -1847,7 +1902,7 @@ QtObject {
         },
         {
             page: Translation.tr("Desktop"), title: Translation.tr("Cookie clock"), icon: "cookie",
-            when: () => (!Config.options.background.widgets.clock.showOnlyWhenLocked && Config.options.background.widgets.clock.style === "cookie") || Config.options.background.widgets.clock.styleLocked === "cookie",
+            needs: ["background.widgets.clock.style"], when: () => (!Config.options.background.widgets.clock.showOnlyWhenLocked && Config.options.background.widgets.clock.style === "cookie") || Config.options.background.widgets.clock.styleLocked === "cookie",
             cards: [
                 { type: "toggle", key: "background.widgets.clock.cookie.aiStyling",
                   title: Translation.tr("Auto styling with Gemini"), icon: "wand_stars" },
@@ -1957,7 +2012,7 @@ QtObject {
                   title: Translation.tr("Blur widget backgrounds"), icon: "blur_on" },
 
                 { type: "slider", os: "linux", key: "background.widgets.blurRadius",
-                  when: () => Config.options.background.widgets.blurWidgets,
+                  needs: ["background.widgets.blurWidgets", true], when: () => Config.options.background.widgets.blurWidgets,
                   title: Translation.tr("Widget blur radius"), icon: "aspect_ratio", percent: false,
                   from: 1, to: 64, stops: [32] },
             ]
@@ -2351,8 +2406,8 @@ QtObject {
         {
           page: Translation.tr("System"), title: Translation.tr("Windows taskbar"), icon: "toolbar", os: "windows", cards: [
             { type: "toggle", key: "windowsPort.nativeTaskbar", title: Translation.tr("Use the Windows taskbar instead of ii's bar"), icon: "dock_to_bottom" },
-            { type: "toggle", key: "windowsPort.taskbarHoverOnly", title: Translation.tr("Show only when the cursor touches its screen edge"), icon: "web_traffic", when: () => !Config.options.windowsPort.nativeTaskbar && !Config.options.windowsPort.taskbarHidden },
-            { type: "toggle", key: "windowsPort.taskbarHidden", title: Translation.tr("Hide it completely"), icon: "visibility_off", when: () => !Config.options.windowsPort.nativeTaskbar }
+            { type: "toggle", key: "windowsPort.taskbarHoverOnly", title: Translation.tr("Show only when the cursor touches its screen edge"), icon: "web_traffic", needs: ["windowsPort.taskbarHidden", false], when: () => !Config.options.windowsPort.nativeTaskbar && !Config.options.windowsPort.taskbarHidden },
+            { type: "toggle", key: "windowsPort.taskbarHidden", title: Translation.tr("Hide it completely"), icon: "visibility_off", needs: ["windowsPort.nativeTaskbar", false], when: () => !Config.options.windowsPort.nativeTaskbar }
           ]
         },
         {
@@ -2381,7 +2436,7 @@ QtObject {
         },
         {
             page: Translation.tr("System"), title: Translation.tr("Dwindle"), icon: "browse", os: "windows",
-            when: () => !["master", "scrolling"].includes(Config.options.hyprland.general.layout),
+            needs: ["custom:sysTilingLayout"], when: () => !["master", "scrolling"].includes(Config.options.hyprland.general.layout),
             cards: [
                 { type: "toggle", key: "windowsPort.tiling.smartSplit", title: Translation.tr("Smart split (follow the cursor)"), icon: "smart_toy" },
                 { type: "select", key: "windowsPort.tiling.forceSplit", title: Translation.tr("Force split side"), icon: "splitscreen",
@@ -2396,7 +2451,7 @@ QtObject {
         },
         {
             page: Translation.tr("System"), title: Translation.tr("Master"), icon: "auto_awesome_mosaic", os: "windows",
-            when: () => Config.options.hyprland.general.layout === "master",
+            needs: ["custom:sysTilingLayout", "master"], when: () => Config.options.hyprland.general.layout === "master",
             cards: [
                 { type: "select", key: "windowsPort.tiling.master.newStatus", title: Translation.tr("New windows become"), icon: "add_box",
                   options: [
@@ -2419,7 +2474,7 @@ QtObject {
         },
         {
             page: Translation.tr("System"), title: Translation.tr("Scrolling"), icon: "view_carousel", os: "windows",
-            when: () => Config.options.hyprland.general.layout === "scrolling",
+            needs: ["custom:sysTilingLayout", "scrolling"], when: () => Config.options.hyprland.general.layout === "scrolling",
             cards: [
                 { type: "select", key: "windowsPort.tiling.scrolling.columnWidth", title: Translation.tr("New column width"), icon: "view_column",
                   options: [
@@ -2457,7 +2512,7 @@ QtObject {
         },
         {
             page: Translation.tr("System"), title: Translation.tr("Border Color Management"), icon: "border_color", os: "windows",
-            when: () => parseInt(SystemInfo.windowsBuild) >= 22000 && Config.options.hyprland.general.borderSize > 0 && Config.options.hyprland.general.borderColor.enable,
+            needs: ["custom:sysWindowBorders"], when: () => parseInt(SystemInfo.windowsBuild) >= 22000 && Config.options.hyprland.general.borderSize > 0 && Config.options.hyprland.general.borderColor.enable,
             cards: [
                 { type: "swatch", w: 2, key: "hyprland.general.borderColor.activeRole", title: Translation.tr("Active border"), icon: "border_color",
                   colors: ["primary", "secondary", "tertiary", "primaryContainer", "secondaryContainer", "tertiaryContainer", "layer0Border"] },
@@ -2530,7 +2585,7 @@ QtObject {
             page: Translation.tr("System"), title: Translation.tr("Lock screen"), icon: "lock_clock", os: "windows",
             cards: [
                 { type: "toggle", key: "custom:sysLockAfterInactivity", title: Translation.tr("Lock after inactivity"), icon: "lock_clock" },
-                { type: "spin", key: "custom:sysLockAfterMinutes", when: () => Config.options.windowsPort.idle.lock > 0, title: Translation.tr("Lock after (minutes)"), icon: "timer",
+                { type: "spin", key: "custom:sysLockAfterMinutes", needs: ["custom:sysLockAfterInactivity", true], when: () => Config.options.windowsPort.idle.lock > 0, title: Translation.tr("Lock after (minutes)"), icon: "timer",
                   kw: "only takes effect while lock after inactivity is on" }
             ]
         },
@@ -2550,7 +2605,7 @@ QtObject {
             cards: [
                 { type: "toggle", key: "custom:sysAutostartSelfEnabled", title: Translation.tr("Start ii when you sign in"), icon: "power_settings_new" },
                 { type: "select", key: "custom:sysAutostartSelfMethod", title: Translation.tr("How ii starts"), icon: "rocket_launch",
-                  when: () => Boolean(WindowsNative.autostart?.selfStartupEnabled) },
+                  needs: ["custom:sysAutostartSelfEnabled", true], when: () => Boolean(WindowsNative.autostart?.selfStartupEnabled) },
                 { type: "page", pageId: "system", section: "Autostart", title: Translation.tr("Startup apps"), icon: "list_alt", w: 2,
                   kw: "autostart startup apps programs exe add remove browse scheduled task registry sign in" },
                 { type: "page", pageId: "system", section: "Autostart", subsection: "Start with ii", title: Translation.tr("Start with ii"), icon: "workspaces", w: 2,
@@ -2562,7 +2617,7 @@ QtObject {
             cards: [
                 { type: "toggle", key: "windowsPort.panelAnimations", title: Translation.tr("Animate panels when they open and close"), icon: "side_navigation" },
                 { type: "select", key: "windowsPort.panelAnimationStyle", title: Translation.tr("Animation style"), icon: "auto_awesome",
-                  when: () => Config.options.windowsPort.panelAnimations,
+                  needs: ["windowsPort.panelAnimations", true], when: () => Config.options.windowsPort.panelAnimations,
                   options: [
                       { displayName: Translation.tr("Standard"), icon: "animation", value: "standard" },
                       { displayName: Translation.tr("Expressive"), icon: "auto_awesome", value: "expressive" }
@@ -2759,7 +2814,7 @@ QtObject {
         },
         {
             page: Translation.tr("Profile"), title: Translation.tr("Browse Online"), icon: "link",
-            when: () => Config.options.profile.onlinePresets,
+            needs: ["profile.onlinePresets", true], when: () => Config.options.profile.onlinePresets,
             cards: [
                 { type: "page", pageId: "profile", section: "Browse Online", title: Translation.tr("Browse Online"), icon: "link", w: 2,
                   kw: "online presets browse download gallery community refresh" }

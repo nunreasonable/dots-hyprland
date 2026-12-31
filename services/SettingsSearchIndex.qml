@@ -62,6 +62,22 @@ Singleton {
         root.entriesByPage = next;
     }
 
+    function load() {}
+
+    function locate(entry, page) {
+        const places = [];
+        SettingsPages.ids.forEach(id => (root.entriesByPage[id] ?? []).forEach(place => {
+            const section = Translation.tr(place.section);
+            const label = Translation.tr(place.label);
+            const sameSection = section === entry.section || Translation.tr(place.subsection) === entry.section;
+            const score = (sameSection ? 4 : 0) + (label === entry.title ? 2 : 0) + (id === page ? 1 : 0);
+            if (sameSection || (label === entry.title && id === page))
+                places.push({ score: score, page: id, section: section, subsection: Translation.tr(place.subsection), label: label === entry.title ? label : section });
+        }));
+        places.sort((a, b) => b.score - a.score);
+        return places[0] ?? { page: page, section: "", subsection: "", label: "" };
+    }
+
     function search(query, limit) {
         const tokens = query.toLowerCase().trim().split(/\s+/).filter(t => t.length > 0);
         if (tokens.length === 0) return [];

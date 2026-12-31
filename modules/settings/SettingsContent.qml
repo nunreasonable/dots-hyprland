@@ -5,6 +5,8 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions as CF
+import qs.modules.settings.search
+import qs.modules.settingsPc.dashboard
 
 Item {
     id: root
@@ -67,6 +69,27 @@ Item {
 
     signal closeRequested
     property bool windowControls: false
+    readonly property bool searching: searchField.text.trim() !== ""
+    readonly property var groupNames: ({ [Translation.tr("Desktop")]: Translation.tr("Background") })
+
+    function openEntry(entry) {
+        const group = root.groupNames[entry.group] ?? entry.group;
+        const places = [];
+        for (let i = 0; i < pageRepeater.count; i++) {
+            const place = pageRepeater.itemAt(i)?.item?.locate?.(entry.title, entry.section);
+            const samePage = root.pages[i].name === group;
+            if (place && (place.score >= 4 || samePage))
+                places.push({ index: i, item: place.item, score: place.score + (samePage ? 1 : 0) });
+        }
+        places.sort((a, b) => b.score - a.score);
+        const fallback = root.pages.findIndex(page => page.name === group);
+        const target = places[0] ?? { index: fallback >= 0 ? fallback : 0, item: null };
+        searchField.text = "";
+        navRail.forceActiveFocus();
+        root.currentPage = target.index;
+        if (target.item)
+            pageRepeater.itemAt(target.index).item.show(target.item);
+    }
 
     Binding on ready {
         when: root.lookReady
@@ -257,7 +280,10 @@ Item {
                                 required property var index
                                 required property var modelData
                                 toggled: root.currentPage === index
-                                onPressed: root.currentPage = index
+                                onPressed: {
+                                    searchField.text = "";
+                                    root.currentPage = index;
+                                }
                                 expanded: navRail.expanded
                                 buttonIcon: modelData.icon
                                 buttonIconRotation: modelData.iconRotation || 0
@@ -272,125 +298,155 @@ Item {
                     }
                 }
             }
-            Rectangle {
+            ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                color: Appearance.m3colors.m3surfaceContainerLow
-                radius: PanelTheme.cardRadius(Appearance.rounding.windowRounding - root.contentPadding)
-                border.width: PanelTheme.cardBorderWidth
-                border.color: PanelTheme.cardBorderColor
+                spacing: root.contentPadding
 
-                Item {
-                    id: pageArea
-                    property int shownPage: -1
-                    property bool pageHidden: true
+                SettingsSearchField {
+                    id: searchField
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: 640
+                    Layout.alignment: Qt.AlignHCenter
+                    onMoved: step => searchResults.item?.moveSelection(step)
+                    onAccepted: searchResults.item?.activate()
+                    onDismissed: navRail.forceActiveFocus()
+                }
 
-                    function showPending() {
-                        if (fadeOut.running || !pageArea.pageHidden)
-                            return;
-                        const loader = pageRepeater.itemAt(root.currentPage);
-                        if (!loader || loader.status !== Loader.Ready)
-                            return;
-                        const first = pageArea.shownPage === -1;
-                        pageArea.shownPage = root.currentPage;
-                        pageArea.pageHidden = false;
-                        if (first) {
-                            pageArea.opacity = 1;
-                            pageArea.anchors.topMargin = 0;
-                            preloadTimer.start();
-                        } else {
-                            fadeIn.restart();
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    color: Appearance.m3colors.m3surfaceContainerLow
+                    radius: PanelTheme.cardRadius(Appearance.rounding.windowRounding - root.contentPadding)
+                    border.width: PanelTheme.cardBorderWidth
+                    border.color: PanelTheme.cardBorderColor
+
+                    Loader {
+                        id: searchResults
+                        anchors.fill: parent
+                        anchors.margins: 12
+                        active: root.searching
+                        sourceComponent: SettingsSearchResults {
+                            catalog: DashboardSettingsCatalog {}
+                            query: searchField.text
+                            groupNames: root.groupNames
+                            onOpened: entry => root.openEntry(entry)
                         }
                     }
 
-                    function switchPage() {
-                        if (pageArea.shownPage === root.currentPage && !pageArea.pageHidden)
-                            return;
-                        fadeIn.stop();
-                        pageArea.pageHidden = true;
-                        if (pageArea.shownPage === -1) {
-                            pageArea.showPending();
-                            return;
-                        }
-                        fadeOut.restart();
-                    }
+                    Item {
+                        id: pageArea
+                        visible: !root.searching
+                        property int shownPage: -1
+                        property bool pageHidden: true
 
-                    anchors.fill: parent
-                    opacity: 0
-
-                    Repeater {
-                        id: pageRepeater
-                        model: root.pageSources.length
-                        delegate: Loader {
-                            id: pageLoader
-                            required property int index
-                            property bool visited: false
-                            anchors.fill: parent
-                            visible: index === pageArea.shownPage
-                            asynchronous: index !== 0 || root.asynchronousFirstPage
-                            active: root.ready && visited
-                            source: root.pageSources[index]
-                            onLoaded: pageArea.showPending()
-
-                            Binding on visited {
-                                when: pageLoader.index === root.currentPage
-                                value: true
-                                restoreMode: Binding.RestoreNone
+                        function showPending() {
+                            if (fadeOut.running || !pageArea.pageHidden)
+                                return;
+                            const loader = pageRepeater.itemAt(root.currentPage);
+                            if (!loader || loader.status !== Loader.Ready)
+                                return;
+                            const first = pageArea.shownPage === -1;
+                            pageArea.shownPage = root.currentPage;
+                            pageArea.pageHidden = false;
+                            if (first) {
+                                pageArea.opacity = 1;
+                                pageArea.anchors.topMargin = 0;
+                                preloadTimer.start();
+                            } else {
+                                fadeIn.restart();
                             }
                         }
-                    }
 
-                    Timer {
-                        id: preloadTimer
-                        interval: 300
-                        onTriggered: {
-                            for (let i = 0; i < pageRepeater.count; i++) {
-                                const loader = pageRepeater.itemAt(i);
-                                if (!loader)
-                                    continue;
-                                if (loader.status === Loader.Loading) {
-                                    preloadTimer.restart();
-                                    return;
-                                }
-                                if (!loader.visited) {
-                                    loader.visited = true;
-                                    preloadTimer.restart();
-                                    return;
+                        function switchPage() {
+                            if (pageArea.shownPage === root.currentPage && !pageArea.pageHidden)
+                                return;
+                            fadeIn.stop();
+                            pageArea.pageHidden = true;
+                            if (pageArea.shownPage === -1) {
+                                pageArea.showPending();
+                                return;
+                            }
+                            fadeOut.restart();
+                        }
+
+                        anchors.fill: parent
+                        opacity: 0
+
+                        Repeater {
+                            id: pageRepeater
+                            model: root.pageSources.length
+                            delegate: Loader {
+                                id: pageLoader
+                                required property int index
+                                property bool visited: false
+                                anchors.fill: parent
+                                visible: index === pageArea.shownPage
+                                asynchronous: index !== 0 || root.asynchronousFirstPage
+                                active: root.ready && visited
+                                source: root.pageSources[index]
+                                onLoaded: pageArea.showPending()
+
+                                Binding on visited {
+                                    when: pageLoader.index === root.currentPage
+                                    value: true
+                                    restoreMode: Binding.RestoreNone
                                 }
                             }
                         }
-                    }
 
-                    NumberAnimation {
-                        id: fadeOut
-                        target: pageArea
-                        property: "opacity"
-                        to: 0
-                        duration: 100
-                        easing.type: Appearance.animation.elementMoveExit.type
-                        easing.bezierCurve: Appearance.animationCurves.emphasizedFirstHalf
-                        onFinished: pageArea.showPending()
-                    }
+                        Timer {
+                            id: preloadTimer
+                            interval: 300
+                            onTriggered: {
+                                for (let i = 0; i < pageRepeater.count; i++) {
+                                    const loader = pageRepeater.itemAt(i);
+                                    if (!loader)
+                                        continue;
+                                    if (loader.status === Loader.Loading) {
+                                        preloadTimer.restart();
+                                        return;
+                                    }
+                                    if (!loader.visited) {
+                                        loader.visited = true;
+                                        preloadTimer.restart();
+                                        return;
+                                    }
+                                }
+                            }
+                        }
 
-                    ParallelAnimation {
-                        id: fadeIn
                         NumberAnimation {
+                            id: fadeOut
                             target: pageArea
                             property: "opacity"
-                            from: 0
-                            to: 1
-                            duration: 200
-                            easing.type: Appearance.animation.elementMoveEnter.type
-                            easing.bezierCurve: Appearance.animationCurves.emphasizedLastHalf
-                        }
-                        NumberAnimation {
-                            target: pageArea
-                            property: "anchors.topMargin"
-                            from: 20
                             to: 0
-                            duration: 200
-                            easing.type: Appearance.animation.elementMoveEnter.type
-                            easing.bezierCurve: Appearance.animationCurves.emphasizedLastHalf
+                            duration: 100
+                            easing.type: Appearance.animation.elementMoveExit.type
+                            easing.bezierCurve: Appearance.animationCurves.emphasizedFirstHalf
+                            onFinished: pageArea.showPending()
+                        }
+
+                        ParallelAnimation {
+                            id: fadeIn
+                            NumberAnimation {
+                                target: pageArea
+                                property: "opacity"
+                                from: 0
+                                to: 1
+                                duration: 200
+                                easing.type: Appearance.animation.elementMoveEnter.type
+                                easing.bezierCurve: Appearance.animationCurves.emphasizedLastHalf
+                            }
+                            NumberAnimation {
+                                target: pageArea
+                                property: "anchors.topMargin"
+                                from: 20
+                                to: 0
+                                duration: 200
+                                easing.type: Appearance.animation.elementMoveEnter.type
+                                easing.bezierCurve: Appearance.animationCurves.emphasizedLastHalf
+                            }
                         }
                     }
                 }

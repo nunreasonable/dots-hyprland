@@ -6,6 +6,8 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions as CF
 import qs.modules.settingsPc.widgets as Pc
+import qs.modules.settingsPc.dashboard
+import qs.modules.settings.search
 
 Item {
     id: root
@@ -45,6 +47,16 @@ Item {
         }
         pendingTarget.page = idx;
         pendingTarget.run = run;
+    }
+
+    readonly property bool searching: searchField.text.trim() !== ""
+
+    function openEntry(entry) {
+        const page = SettingsPages.pages.find(page => page.name === entry.group)?.id ?? "general";
+        const place = SettingsSearchIndex.locate(entry, page);
+        searchField.text = "";
+        root.focusContent();
+        root.goToTarget(place);
     }
 
     QtObject {
@@ -265,7 +277,10 @@ Item {
                                         required property var index
                                         required property var modelData
                                         toggled: root.currentPage === index
-                                        onPressed: root.currentPage = index
+                                        onPressed: {
+                                            searchField.text = "";
+                                            root.currentPage = index;
+                                        }
                                         expanded: navRail.expanded
                                         buttonIcon: modelData.icon
                                         buttonIconRotation: modelData.iconRotation || 0
@@ -279,63 +294,98 @@ Item {
                 }
             }
 
-            Item {
+            ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                spacing: root.contentPadding
+
+                SettingsSearchField {
+                    id: searchField
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: 640
+                    Layout.alignment: Qt.AlignHCenter
+                    onMoved: step => searchResults.item?.moveSelection(step)
+                    onAccepted: searchResults.item?.activate()
+                    onDismissed: root.focusContent()
+                }
+
+                Loader {
+                    id: searchResults
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    Layout.maximumWidth: 900
+                    Layout.alignment: Qt.AlignHCenter
+                    active: root.searching
+                    visible: active
+                    onLoaded: SettingsSearchIndex.load()
+                    sourceComponent: SettingsSearchResults {
+                        catalog: DashboardSettingsCatalog {}
+                        query: searchField.text
+                        rowColor: Appearance.colors.colLayer1
+                        rowColorHover: Appearance.colors.colLayer1Hover
+                        onOpened: entry => root.openEntry(entry)
+                    }
+                }
 
                 Item {
-                    id: pageArea
-                    property int shownPage: -1
-                    property bool animate: false
-                    anchors.fill: parent
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    visible: !root.searching
 
-                    function showPending() {
-                        const loader = pagesRepeater.itemAt(root.currentPage);
-                        if (!loader || loader.status !== Loader.Ready)
-                            return;
-                        const first = pageArea.shownPage === -1;
-                        pageArea.shownPage = root.currentPage;
-                        if (first)
-                            Qt.callLater(() => {
-                                pageArea.animate = true;
-                            });
-                    }
+                    Item {
+                        id: pageArea
+                        property int shownPage: -1
+                        property bool animate: false
+                        anchors.fill: parent
 
-                    Repeater {
-                        id: pagesRepeater
-                        model: root.pageCount
-                        delegate: Loader {
-                            id: pageLoader
-                            required property int index
-                            property bool visited: false
-                            readonly property bool isActive: pageArea.shownPage === index
+                        function showPending() {
+                            const loader = pagesRepeater.itemAt(root.currentPage);
+                            if (!loader || loader.status !== Loader.Ready)
+                                return;
+                            const first = pageArea.shownPage === -1;
+                            pageArea.shownPage = root.currentPage;
+                            if (first)
+                                Qt.callLater(() => {
+                                    pageArea.animate = true;
+                                });
+                        }
 
-                            anchors.fill: parent
-                            anchors.topMargin: isActive ? 0 : 12
-                            opacity: isActive ? 1 : 0
-                            visible: isActive
-                            enabled: isActive
-                            asynchronous: index !== 0 || root.asynchronousFirstPage
-                            active: root.ready && visited
-                            source: SettingsPages.sources[index]
-                            onLoaded: {
-                                pageArea.showPending();
-                                pendingTarget.flush(index);
-                            }
+                        Repeater {
+                            id: pagesRepeater
+                            model: root.pageCount
+                            delegate: Loader {
+                                id: pageLoader
+                                required property int index
+                                property bool visited: false
+                                readonly property bool isActive: pageArea.shownPage === index
 
-                            Binding on visited {
-                                when: pageLoader.index === root.currentPage
-                                value: true
-                                restoreMode: Binding.RestoreNone
-                            }
+                                anchors.fill: parent
+                                anchors.topMargin: isActive ? 0 : 12
+                                opacity: isActive ? 1 : 0
+                                visible: isActive
+                                enabled: isActive
+                                asynchronous: index !== 0 || root.asynchronousFirstPage
+                                active: root.ready && visited
+                                source: SettingsPages.sources[index]
+                                onLoaded: {
+                                    pageArea.showPending();
+                                    pendingTarget.flush(index);
+                                }
 
-                            Behavior on opacity {
-                                enabled: pageArea.animate
-                                NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
-                            }
-                            Behavior on anchors.topMargin {
-                                enabled: pageArea.animate
-                                NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
+                                Binding on visited {
+                                    when: pageLoader.index === root.currentPage
+                                    value: true
+                                    restoreMode: Binding.RestoreNone
+                                }
+
+                                Behavior on opacity {
+                                    enabled: pageArea.animate
+                                    NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
+                                }
+                                Behavior on anchors.topMargin {
+                                    enabled: pageArea.animate
+                                    NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
+                                }
                             }
                         }
                     }

@@ -8,6 +8,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
+import qs.modules.settings.search
 
 Item {
     id: root
@@ -19,9 +20,8 @@ Item {
     property int currentPage: GlobalStates.dashboardPage
     property int pendingPage: GlobalStates.dashboardPage
     property int staggerMs: 45 / Math.max(0.5, Config.options.settings.animationSpeed ?? 1)
-    property bool searchOpen: false
     property var thumbsRequested: ({})
-    property string searchQuery: ""
+    property alias searchQuery: searchField.text
     property bool editingText: false
     readonly property int homePage: 0
     readonly property int wallpapersPage: 1
@@ -83,7 +83,7 @@ Item {
 
     function typingInField() {
         const item = root.Window.activeFocusItem;
-        return !!item && item !== searchInput && "cursorPosition" in item && "selectByMouse" in item;
+        return !!item && item !== searchField.inputItem && "cursorPosition" in item && "selectByMouse" in item;
     }
 
     Keys.onPressed: event => {
@@ -104,13 +104,8 @@ Item {
             mediaState.player?.next();
         } else if (currentPage === mediaPage && (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
             mediaState.player?.togglePlaying();
-        } else if (event.key === Qt.Key_F && (event.modifiers & Qt.ControlModifier)) {
-            if (searchOpen)
-                closeSearch();
-            else
-                openSearch();
         } else if (currentPage === settingsPage && event.key === Qt.Key_Slash) {
-            openSearch();
+            searchField.focusInput();
         } else if (currentPage === wallpapersPage && (event.key === Qt.Key_Left || event.key === Qt.Key_Right || event.key === Qt.Key_Up || event.key === Qt.Key_Down)) {
             const dx = event.key === Qt.Key_Left ? -1 : event.key === Qt.Key_Right ? 1 : 0;
             const dy = event.key === Qt.Key_Up ? -1 : event.key === Qt.Key_Down ? 1 : 0;
@@ -130,9 +125,7 @@ Item {
         } else if (currentPage === homePage && homeLoader.item?.typing) {
             return;
         } else if ((isSearchablePage || currentPage === homePage) && typedCharacter(event)) {
-            typeIntoSearch(event.text);
-            if (currentPage === homePage)
-                goToPage(settingsPage);
+            searchField.type(event.text);
         } else {
             return;
         }
@@ -157,32 +150,23 @@ Item {
         return event.text.length === 1 && event.text.charCodeAt(0) >= 32 && event.text.charCodeAt(0) !== 127;
     }
 
-    function typeIntoSearch(character) {
-        const previous = searchOpen ? searchInput.text : "";
-        searchOpen = true;
-        searchInput.text = previous + character;
-        searchInput.cursorPosition = searchInput.text.length;
-        Qt.callLater(() => searchInput.forceActiveFocus());
-    }
-
-    function openSearch() {
-        searchOpen = true;
-        if (pendingPage !== settingsPage && pendingPage !== wallpapersPage && pendingPage !== presetsPage)
-            goToPage(settingsPage);
-        Qt.callLater(() => searchInput.forceActiveFocus());
+    onSearchQueryChanged: {
+        if (searchQuery === "" || pendingPage === settingsPage || pendingPage === wallpapersPage || pendingPage === presetsPage)
+            return;
+        goToPage(settingsPage);
+        Qt.callLater(searchField.focusInput);
     }
 
     function closeSearch() {
-        searchInput.text = "";
-        searchOpen = false;
+        searchField.text = "";
         forceActiveFocus();
     }
 
     function goToPage(index) {
         if (index === currentPage || switchTimer.running)
             return;
-        if (currentPage !== homePage && searchInput.text !== "")
-            searchInput.text = "";
+        if (isSearchablePage)
+            searchField.text = "";
         pendingPage = index;
         pageExitRequested();
         forceActiveFocus();
@@ -260,8 +244,7 @@ Item {
             Rectangle {
                 id: distroPill
                 readonly property real fullWidth: (SystemInfo.logo !== "" ? 30 : 0) + distroName.implicitWidth + 28
-                readonly property real searchRoom: headerBar.width - navToolbar.width - fullWidth - 24 - headerActions.othersWidth
-                readonly property bool compact: root.searchOpen && searchRoom < 120
+                readonly property bool compact: headerBar.width - navToolbar.width - fullWidth - headerActions.width < 380
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 radius: DashboardLook.radius(height / 2)
@@ -311,7 +294,7 @@ Item {
             Toolbar {
                 id: navToolbar
                 anchors.verticalCenter: parent.verticalCenter
-                x: Math.max(distroPill.width + 12, Math.min((headerBar.width - width) / 2, headerActions.x - width - 12))
+                x: distroPill.width + 12
                 colBackground: ui.surface
                 outerShadow: true
                 enableShadow: !DashboardLook.styled || StyleTheme.softShadow
@@ -362,85 +345,28 @@ Item {
                 radius: navToolbar.radius
             }
 
+            SettingsSearchField {
+                id: searchField
+                anchors.left: navToolbar.right
+                anchors.leftMargin: 12
+                anchors.right: headerActions.left
+                anchors.rightMargin: 12
+                anchors.verticalCenter: parent.verticalCenter
+                color: ui.surface
+                ink: ui.fgSurface
+                inkWeak: ui.subtext
+                accent: ui.accent
+                placeholder: root.pendingPage === root.presetsPage ? Translation.tr("Search presets") : root.pendingPage === root.wallpapersPage ? Translation.tr("Search wallpapers") : Translation.tr("Search settings")
+                onMoved: step => settingsLoader.item?.moveSelection(step)
+                onAccepted: settingsLoader.item?.activateSelection()
+                onDismissed: root.forceActiveFocus()
+            }
+
             RowLayout {
                 id: headerActions
-                readonly property real othersWidth: (root.windowControls ? 4 : 2) * 54
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 10
-
-                Rectangle {
-                    id: searchPill
-                    implicitHeight: 44
-                    implicitWidth: root.searchOpen ? Math.max(100, Math.min(220, distroPill.searchRoom + (distroPill.compact ? distroPill.fullWidth - 44 : 0))) : 44
-                    radius: DashboardLook.radius(height / 2)
-                    color: ui.surface
-                    border.width: searchInput.activeFocus ? 2 : ui.styled ? DashboardLook.borderWidth : 0
-                    border.color: searchInput.activeFocus || !ui.styled ? ui.accent : DashboardLook.borderColor
-                    clip: !ui.styled
-
-                    DashboardDecor {
-                        radius: searchPill.radius
-                    }
-
-                    Behavior on implicitWidth {
-                        NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
-                    }
-
-                    RippleButton {
-                        id: searchButton
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        implicitWidth: 44
-                        implicitHeight: 44
-                        buttonRadius: DashboardLook.radius(22)
-                        colBackground: "transparent"
-                        onClicked: root.searchOpen ? root.closeSearch() : root.openSearch()
-                        contentItem: Item {
-                            MaterialSymbol {
-                                anchors.centerIn: parent
-                                text: "search"
-                                iconSize: Appearance.font.pixelSize.larger
-                                color: ui.fgSurface
-                            }
-                        }
-                    }
-
-                    TextInput {
-                        id: searchInput
-                        anchors.left: searchButton.right
-                        anchors.right: parent.right
-                        anchors.rightMargin: 14
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: root.searchOpen
-                        clip: true
-                        font.pixelSize: Appearance.font.pixelSize.normal
-                        font.family: Appearance.font.family.main
-                        color: ui.fgSurface
-                        selectionColor: ui.accent
-                        onTextChanged: root.searchQuery = text
-                        Keys.onEscapePressed: {
-                            if (text !== "")
-                                text = "";
-                            else
-                                root.closeSearch();
-                        }
-                        Keys.onPressed: event => {
-                            if (event.key === Qt.Key_F && (event.modifiers & Qt.ControlModifier)) {
-                                root.closeSearch();
-                                event.accepted = true;
-                            }
-                        }
-
-                        StyledText {
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: searchInput.text === ""
-                            text: root.pendingPage === root.presetsPage ? Translation.tr("Search presets") : root.pendingPage === root.wallpapersPage ? Translation.tr("Search wallpapers") : Translation.tr("Search settings")
-                            font.pixelSize: Appearance.font.pixelSize.normal
-                            color: ui.subtext
-                        }
-                    }
-                }
 
                 RippleButton {
                     implicitWidth: 44
