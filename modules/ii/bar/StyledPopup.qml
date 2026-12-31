@@ -23,6 +23,7 @@ LazyLoader {
     readonly property bool barVertical: Config.options.bar.vertical
     readonly property real bounceRoom: 24
     readonly property real filletRadius: 10
+    readonly property real edgeGap: 10 + (Config.options.bar.showFrame ? Config.options.bar.frameThickness : 0)
     readonly property var group: root.findGroup(root.hoverTarget)
 
     active: root.wantOpen || root.closing
@@ -105,12 +106,17 @@ LazyLoader {
         }
         readonly property real cardWidth: popupBackground.implicitWidth
         readonly property real cardHeight: popupBackground.implicitHeight
-        readonly property real snapRange: 10 + root.filletRadius * 2
+        readonly property real snapRange: root.edgeGap + root.filletRadius * 2
 
         function clampAlong(center, size, boxStartPos, boxLength, screenLength) {
-            const low = boxStartPos < popupWindow.snapRange ? boxStartPos : 10;
-            const high = screenLength - boxStartPos - boxLength < popupWindow.snapRange ? boxStartPos + boxLength - size : screenLength - size - 10;
+            const low = boxStartPos < popupWindow.snapRange ? boxStartPos : root.edgeGap;
+            const high = screenLength - boxStartPos - boxLength < popupWindow.snapRange ? boxStartPos + boxLength - size : screenLength - size - root.edgeGap;
             return Math.max(low, Math.min(center - size / 2, high));
+        }
+
+        function keepOnScreen(margin, size, screenLength) {
+            const shadow = Appearance.sizes.elevationMargin;
+            return Math.max(root.edgeGap - shadow, Math.min(margin, screenLength - size - root.edgeGap - shadow));
         }
 
         readonly property real cardLeft: root.barVertical ? (root.barEdge === "left" ? boxRect.x + boxRect.width : boxRect.x - cardWidth) : clampAlong(boxRect.x + boxRect.width / 2, cardWidth, boxRect.x, boxRect.width, popupWindow.screen.width)
@@ -211,7 +217,7 @@ LazyLoader {
                     const far = root.QsWindow?.mapFromItem(root.hoverTarget, root.hoverTarget.width, 0);
                     if (!origin || !far)
                         return 0;
-                    return origin.x + (far.x - origin.x - popupBackground.implicitWidth) / 2;
+                    return popupWindow.keepOnScreen(origin.x + (far.x - origin.x - popupBackground.implicitWidth) / 2, popupBackground.implicitWidth, popupWindow.screen.width);
                 }
                 return Appearance.sizes.verticalBarWidth;
             }
@@ -220,7 +226,7 @@ LazyLoader {
                     return popupWindow.cardTop - Appearance.sizes.elevationMargin - (root.barEdge === "bottom" ? root.bounceRoom : 0);
                 if (!Config.options.bar.vertical)
                     return Appearance.sizes.barHeight;
-                return root.QsWindow?.mapFromItem(root.hoverTarget, (root.hoverTarget.height - popupBackground.implicitHeight) / 2, 0).y;
+                return popupWindow.keepOnScreen(root.QsWindow?.mapFromItem(root.hoverTarget, (root.hoverTarget.height - popupBackground.implicitHeight) / 2, 0).y, popupBackground.implicitHeight, popupWindow.screen.height);
             }
             right: root.morph ? 0 : Appearance.sizes.verticalBarWidth
             bottom: root.morph ? 0 : Appearance.sizes.barHeight
